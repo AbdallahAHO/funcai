@@ -13,7 +13,7 @@ import { z } from 'zod';
 const ai = createAiFn({ provider: openrouter() });
 
 const classify = ai.fn({
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system: 'Classify the language of the given text.',
   schema: z.object({
     language: z.string(),

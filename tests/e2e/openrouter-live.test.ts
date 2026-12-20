@@ -5,7 +5,7 @@ import { openrouter } from '@/provider/openrouter';
 import { LIVE_MAX_TOKENS } from './live-limits';
 
 // Use cheapest reliable model with structured output support
-const TEST_MODEL = 'google/gemini-3.1-flash-lite-preview';
+const TEST_MODEL = 'google/gemini-3.1-flash-lite';
 
 describe.skipIf(!process.env.OPENROUTER_API_KEY)('OpenRouter E2E', () => {
   const ai = createAiFn({ provider: openrouter(), retries: 1 });

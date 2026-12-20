@@ -58,9 +58,9 @@ type PaginatedLangfuseModels = {
 
 const LANGFUSE_MODEL_DEFINITIONS = [
   {
-    openrouterModelId: 'google/gemini-3.1-flash-lite-preview',
-    langfuseModelName: 'funcai-openrouter-gemini-3.1-flash-lite-preview',
-    matchPattern: '(?i)^google/gemini-3\\.1-flash-lite-preview(-[0-9]{8})?$',
+    openrouterModelId: 'google/gemini-3.1-flash-lite',
+    langfuseModelName: 'funcai-openrouter-gemini-3.1-flash-lite',
+    matchPattern: '(?i)^google/gemini-3\\.1-flash-lite(-[0-9]{8})?$',
   },
 ] as const satisfies readonly LangfuseModelDefinition[];
 

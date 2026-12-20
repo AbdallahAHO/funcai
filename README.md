@@ -43,7 +43,7 @@ Pass structured data instead of plain strings — the `input` function formats i
 
 ```typescript
 const analyzeReview = ai.fn({
-  model: "google/gemini-3.1-flash-lite-preview",
+  model: "google/gemini-3.1-flash-lite",
   system: "Analyze product reviews. Identify actionable feedback, sentiment, and suggest improvements.",
   schema: z.object({
     sentiment: z.enum(["positive", "negative", "mixed"]),
@@ -173,7 +173,7 @@ Guide the model with input/output pairs. Injected into the system prompt automat
 
 ```typescript
 const classifyEmail = ai.fn({
-  model: "google/gemini-3.1-flash-lite-preview",
+  model: "google/gemini-3.1-flash-lite",
   system: "Classify incoming emails by intent and urgency for the support queue.",
   schema: z.object({
     intent: z.enum(["support", "billing", "feature-request", "bug-report", "spam", "other"]),
@@ -364,7 +364,7 @@ const result = await classifyEmail.detailed("Our team can't access the API since
 });
 // → {
 //     output: { intent: "bug-report", urgency: "high", suggestedAction: "Escalate..." },
-//     model: "google/gemini-3.1-flash-lite-preview",
+//     model: "google/gemini-3.1-flash-lite",
 //     usage: { inputTokens: 142, outputTokens: 38 },
 //     cost: 0.00018,
 //     traceId: "req-abc-123",
@@ -425,7 +425,7 @@ Separate prompt config from function logic. Supports `{{VARIABLE}}` injection �
 ```typescript
 const prompt = ai.definePrompt({
   id: "product-description",
-  model: "google/gemini-3.1-flash-lite-preview",
+  model: "google/gemini-3.1-flash-lite",
   system: "Write a product description in {{LANGUAGE}} for the {{MARKET}} market. Tone: {{TONE}}.",
   temperature: 0.7,
 });
@@ -500,7 +500,7 @@ Validated local settings:
 ```typescript
 const triage = ai.decide({
   id: "triage-ticket",
-  model: "typesafe/jev-1.14",
+  model: "typesafe/jev-1.16",
   fallback: ["google/gemini-decision-2"],
   questions: {
     urgent: { type: "boolean", instructions: "Is the customer blocked right now?" },
@@ -542,7 +542,7 @@ A probability is the model's estimate, not a guarantee. Pick thresholds against 
 
 ```typescript
 const route = ai.decide({
-  model: "typesafe/jev-1.14",
+  model: "typesafe/jev-1.16",
   questions,
   state: (ticket: Ticket) => ({ subject: ticket.subject, body: ticket.body, plan: ticket.plan }),
   transform: (answers, ticket) => ({
@@ -562,7 +562,7 @@ Pass images as `file` parts with their bytes and media type. A `box` question re
 import { file, text } from "funcai";
 
 const inspectScan = ai.decide({
-  model: "typesafe/jev-1.14",
+  model: "typesafe/jev-1.16",
   questions: {
     handwritten: { type: "boolean", instructions: "Is the document handwritten?" },
     title: { type: "box", instructions: "Where is the title of the document?" },
@@ -577,7 +577,7 @@ const inspectScan = ai.decide({
 
 | Provider | Models | Images | `box` |
 |----------|--------|--------|-------|
-| `openrouter()` | `typesafe/jev-1.14` | Yes | Yes |
+| `openrouter()` | `typesafe/jev-1.16` | Yes | Yes |
 | `openrouter()` | `google/gemini-decision-2` | Yes | No |
 | `cloudflareAiGateway()` | `@cf/cloudflare/clef`, `clef-2`, `clef-flash`, `clef-omni` | Yes | No |
 | `typesafe()` | `jev-latest`, `jev-preview`, `jev-1.16.0`, `jev-1.14.0`, `jev-1.13.0` | PNG and JPEG | Yes |
@@ -600,7 +600,7 @@ A decision is cheap and returns probabilities; a function writes. They chain in 
 
 ```typescript
 const pickTeam = ai.decide({
-  model: "typesafe/jev-1.14",
+  model: "typesafe/jev-1.16",
   questions: { team: { type: "choice", instructions: "Which team?", criteria: { billing: "Payments", technical: "Outages" } } },
   state: (ticket: Ticket) => ticket,
   transform: (answers) => answers.team.choice,
@@ -614,7 +614,7 @@ const reply = await drafts[team](ticket, { sessionId });
 
 ```typescript
 const summarize = ai.fn({
-  model: "google/gemini-3.1-flash-lite-preview",
+  model: "google/gemini-3.1-flash-lite",
   fallback: ["google/gemini-3.5-flash"],
   system: "Summarize the support ticket in one sentence.",
   schema: z.object({ summary: z.string() }),
@@ -1101,7 +1101,7 @@ id: "classify-ticket"
 
 ```typescript
 model: "anthropic/claude-sonnet-4.6"
-model: "google/gemini-3.1-flash-lite-preview"          // cheaper, faster
+model: "google/gemini-3.1-flash-lite"          // cheaper, faster
 model: "google/gemini-3.5-flash"     // vision + PDF support
 ```
 
@@ -1118,7 +1118,7 @@ system: "You are a product review analyst. Extract actionable insights from cust
 ```typescript
 const reviewPrompt = ai.definePrompt({
   id: "review-analysis",
-  model: "google/gemini-3.1-flash-lite-preview",
+  model: "google/gemini-3.1-flash-lite",
   system: "Analyze customer reviews for the {{CATEGORY}} department.",
   temperature: 0.2,
   maxTokens: 500,

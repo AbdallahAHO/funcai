@@ -25,7 +25,7 @@ const ai = createAiFn({
 
 const classify = ai.fn({
   id: 'classify-ticket',
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system:
     'Classify support tickets by intent and urgency. Be terse — no explanations beyond the schema.',
   schema: z.object({

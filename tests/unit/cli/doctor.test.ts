@@ -43,7 +43,7 @@ describe('doctor CLI helpers', () => {
       '--provider',
       'openrouter',
       '--model',
-      'google/gemini-3.1-flash-lite-preview',
+      'google/gemini-3.1-flash-lite',
     ]);
 
     expect(checks.find((check) => check.label === 'Model registry')?.status).toBe('ok');

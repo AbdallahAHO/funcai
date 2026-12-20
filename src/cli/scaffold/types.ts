@@ -24,7 +24,7 @@ export type ScaffoldOptions = {
 };
 
 export const DEFAULT_MODEL_IDS: Record<ProviderKind, string> = {
-  openrouter: 'google/gemini-3.1-flash-lite-preview',
+  openrouter: 'google/gemini-3.1-flash-lite',
   lmstudio: 'google/gemma-4-26b-a4b',
   ollama: 'gemma4:latest',
   cloudflare: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',

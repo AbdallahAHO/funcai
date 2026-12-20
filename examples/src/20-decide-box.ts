@@ -19,7 +19,7 @@ const RECIPE_IMAGE =
 
 const inspectScan = ai.decide({
   id: 'inspect-scan',
-  model: 'typesafe/jev-1.14',
+  model: 'typesafe/jev-1.16',
   questions: {
     handwritten: { type: 'boolean', instructions: 'Is the document handwritten?' },
     kind: {

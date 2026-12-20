@@ -20,7 +20,7 @@ type ReviewInput = {
 };
 
 const analyzeReview = ai.fn({
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system:
     'Analyze product reviews for actionable insights. Focus on specific, implementable feedback.',
   schema: z.object({
