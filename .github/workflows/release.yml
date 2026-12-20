@@ -152,6 +152,7 @@ jobs:
         if: steps.plan.outputs.skip != 'true' && env.ACT != 'true'
         uses: peter-evans/create-pull-request@v8
         with:
+          base: main
           branch: automation/release
           delete-branch: true
           commit-message: 'chore: release ${{ steps.plan.outputs.tag }}'
