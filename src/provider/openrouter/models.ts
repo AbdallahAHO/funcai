@@ -1,5 +1,5 @@
 // Auto-generated from OpenRouter API — run `pnpm update:models` to refresh
-// Last updated: 2026-08-10
+// Last updated: 2026-12-20
 
 export type InputModality = 'text' | 'image' | 'file' | 'audio' | 'video';
 
@@ -49,6 +49,58 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** Claude Fable 5.1 improves on Claude Fable 5 across the board, with the biggest gains in agentic coding, long-running age */
+  'anthropic/claude-fable-5.1': {
+    name: 'Anthropic: Claude Fable 5.1',
+    provider: 'Anthropic',
+    description:
+      'Claude Fable 5.1 improves on Claude Fable 5 across the board, with the biggest gains in agentic coding, long-running age',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 10, completionPerMToken: 50 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Fable 5.1 improves on Claude Fable 5 across the board, with the biggest gains in agentic coding, long-running age */
+  'anthropic/claude-fable-5.1:batch': {
+    name: 'Anthropic: Claude Fable 5.1 (batch)',
+    provider: 'Anthropic',
+    description:
+      'Claude Fable 5.1 improves on Claude Fable 5 across the board, with the biggest gains in agentic coding, long-running age',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 5, completionPerMToken: 25 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Fable 5.2 is Anthropic\'s most capable model for the most demanding technical work, with gains over Fable 5.1 in c */
+  'anthropic/claude-fable-5.2': {
+    name: 'Anthropic: Claude Fable 5.2',
+    provider: 'Anthropic',
+    description:
+      "Claude Fable 5.2 is Anthropic's most capable model for the most demanding technical work, with gains over Fable 5.1 in c",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 8, completionPerMToken: 40 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Fable 5.2 is Anthropic\'s most capable model for the most demanding technical work, with gains over Fable 5.1 in c */
+  'anthropic/claude-fable-5.2:batch': {
+    name: 'Anthropic: Claude Fable 5.2 (batch)',
+    provider: 'Anthropic',
+    description:
+      "Claude Fable 5.2 is Anthropic's most capable model for the most demanding technical work, with gains over Fable 5.1 in c",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
   /** Claude Haiku 4.5 is Anthropic’s fastest and most efficient model, delivering near-frontier intelligence at a fraction of */
   'anthropic/claude-haiku-4.5': {
     name: 'Anthropic: Claude Haiku 4.5',
@@ -71,6 +123,71 @@ export const OPENROUTER_MODELS = {
     contextLength: 200_000,
     maxCompletionTokens: 64_000,
     pricing: { promptPerMToken: 0.5, completionPerMToken: 2.5 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Haiku 5.5 is Anthropic\'s small, fast model for high-volume, cost-sensitive work such as summarization, subagents, */
+  'anthropic/claude-haiku-5.5': {
+    name: 'Anthropic: Claude Haiku 5.5',
+    provider: 'Anthropic',
+    description:
+      "Claude Haiku 5.5 is Anthropic's small, fast model for high-volume, cost-sensitive work such as summarization, subagents,",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 0.1, completionPerMToken: 0.5 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Haiku 5.5 is Anthropic\'s small, fast model for high-volume, cost-sensitive work such as summarization, subagents, */
+  'anthropic/claude-haiku-5.5:batch': {
+    name: 'Anthropic: Claude Haiku 5.5 (batch)',
+    provider: 'Anthropic',
+    description:
+      "Claude Haiku 5.5 is Anthropic's small, fast model for high-volume, cost-sensitive work such as summarization, subagents,",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.25 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Mythos 5 is the same model as Claude Fable 5, offered by Anthropic to organizations verified through its verifica */
+  'anthropic/claude-mythos-5': {
+    name: 'Anthropic: Claude Mythos 5',
+    provider: 'Anthropic',
+    description:
+      'Claude Mythos 5 is the same model as Claude Fable 5, offered by Anthropic to organizations verified through its verifica',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 10, completionPerMToken: 50 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Mythos 5.1 is the same model as Claude Fable 5.1, offered by Anthropic to organizations verified through its veri */
+  'anthropic/claude-mythos-5.1': {
+    name: 'Anthropic: Claude Mythos 5.1',
+    provider: 'Anthropic',
+    description:
+      'Claude Mythos 5.1 is the same model as Claude Fable 5.1, offered by Anthropic to organizations verified through its veri',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 10, completionPerMToken: 50 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Mythos 5.2 is the same model as Claude Fable 5.2, offered by Anthropic to organizations verified through its veri */
+  'anthropic/claude-mythos-5.2': {
+    name: 'Anthropic: Claude Mythos 5.2',
+    provider: 'Anthropic',
+    description:
+      'Claude Mythos 5.2 is the same model as Claude Fable 5.2, offered by Anthropic to organizations verified through its veri',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 8, completionPerMToken: 40 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -153,19 +270,6 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Fast-mode variant of [Opus 4.7](/anthropic/claude-opus-4.7) - identical capabilities with higher output speed at premium */
-  'anthropic/claude-opus-4.7-fast': {
-    name: 'Anthropic: Claude Opus 4.7 (Fast)',
-    provider: 'Anthropic',
-    description:
-      'Fast-mode variant of [Opus 4.7](/anthropic/claude-opus-4.7) - identical capabilities with higher output speed at premium',
-    contextLength: 1_000_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 30, completionPerMToken: 150 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
   /** Opus 4.7 is the next generation of Anthropic\'s Opus family, built for long-running, asynchronous agents. Building on the */
   'anthropic/claude-opus-4.7:batch': {
     name: 'Anthropic: Claude Opus 4.7 (batch)',
@@ -192,19 +296,6 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Fast-mode variant of [Opus 4.8](/anthropic/claude-opus-4.8) - identical capabilities with higher output speed at 2x pric */
-  'anthropic/claude-opus-4.8-fast': {
-    name: 'Anthropic: Claude Opus 4.8 (Fast)',
-    provider: 'Anthropic',
-    description:
-      'Fast-mode variant of [Opus 4.8](/anthropic/claude-opus-4.8) - identical capabilities with higher output speed at 2x pric',
-    contextLength: 1_000_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 10, completionPerMToken: 50 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
   /** Claude Opus 4.8 is Anthropic\'s most capable generally available model in the Opus family. It supports text, image, and f */
   'anthropic/claude-opus-4.8:batch': {
     name: 'Anthropic: Claude Opus 4.8 (batch)',
@@ -220,7 +311,7 @@ export const OPENROUTER_MODELS = {
 
   /** Claude Opus 5 is Anthropic’s flagship model for demanding reasoning, coding, and long-horizon agentic work. It is partic */
   'anthropic/claude-opus-5': {
-    name: 'Claude Opus 5',
+    name: 'Anthropic: Claude Opus 5',
     provider: 'Anthropic',
     description:
       'Claude Opus 5 is Anthropic’s flagship model for demanding reasoning, coding, and long-horizon agentic work. It is partic',
@@ -231,28 +322,41 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Fast-mode variant of [Opus 5](/anthropic/claude-opus-5) - identical capabilities with higher output speed at 2x pricing  */
-  'anthropic/claude-opus-5-fast': {
-    name: 'Claude Opus 5 (Fast)',
-    provider: 'Anthropic',
-    description:
-      'Fast-mode variant of [Opus 5](/anthropic/claude-opus-5) - identical capabilities with higher output speed at 2x pricing ',
-    contextLength: 1_000_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 10, completionPerMToken: 50 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
   /** Claude Opus 5 is Anthropic’s flagship model for demanding reasoning, coding, and long-horizon agentic work. It is partic */
   'anthropic/claude-opus-5:batch': {
-    name: 'Claude Opus 5 (batch)',
+    name: 'Anthropic: Claude Opus 5 (batch)',
     provider: 'Anthropic',
     description:
       'Claude Opus 5 is Anthropic’s flagship model for demanding reasoning, coding, and long-horizon agentic work. It is partic',
     contextLength: 1_000_000,
     maxCompletionTokens: 128_000,
     pricing: { promptPerMToken: 2.5, completionPerMToken: 12.5 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Opus 5.5 is Anthropic\'s flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding */
+  'anthropic/claude-opus-5.5': {
+    name: 'Anthropic: Claude Opus 5.5',
+    provider: 'Anthropic',
+    description:
+      "Claude Opus 5.5 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Opus 5.5 is Anthropic\'s flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding */
+  'anthropic/claude-opus-5.5:batch': {
+    name: 'Anthropic: Claude Opus 5.5 (batch)',
+    provider: 'Anthropic',
+    description:
+      "Claude Opus 5.5 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -266,19 +370,6 @@ export const OPENROUTER_MODELS = {
     contextLength: 1_000_000,
     maxCompletionTokens: 64_000,
     pricing: { promptPerMToken: 3, completionPerMToken: 15 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** Claude Sonnet 4.5 is Anthropic’s most advanced Sonnet model to date, optimized for real-world agents and coding workflow */
-  'anthropic/claude-sonnet-4.5:batch': {
-    name: 'Anthropic: Claude Sonnet 4.5 (batch)',
-    provider: 'Anthropic',
-    description:
-      'Claude Sonnet 4.5 is Anthropic’s most advanced Sonnet model to date, optimized for real-world agents and coding workflow',
-    contextLength: 1_000_000,
-    maxCompletionTokens: 64_000,
-    pricing: { promptPerMToken: 1.5, completionPerMToken: 7.5 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -335,6 +426,32 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** Claude Sonnet 5.5 is Anthropic\'s Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direc */
+  'anthropic/claude-sonnet-5.5': {
+    name: 'Anthropic: Claude Sonnet 5.5',
+    provider: 'Anthropic',
+    description:
+      "Claude Sonnet 5.5 is Anthropic's Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direc",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Sonnet 5.5 is Anthropic\'s Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direc */
+  'anthropic/claude-sonnet-5.5:batch': {
+    name: 'Anthropic: Claude Sonnet 5.5 (batch)',
+    provider: 'Anthropic',
+    description:
+      "Claude Sonnet 5.5 is Anthropic's Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direc",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
   /** DeepSeek-V3 is the latest model from the DeepSeek team, building upon the instruction following and coding abilities of  */
   'deepseek/deepseek-chat': {
     name: 'DeepSeek: DeepSeek V3',
@@ -355,21 +472,8 @@ export const OPENROUTER_MODELS = {
     description:
       'DeepSeek-V3.1 is a large hybrid reasoning model (671B parameters, 37B active) that supports both thinking and non-thinki',
     contextLength: 163_840,
-    maxCompletionTokens: 32_768,
+    maxCompletionTokens: 147_456,
     pricing: { promptPerMToken: 0.25, completionPerMToken: 0.95 },
-    modalities: ['text'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** DeepSeek R1 is here: Performance on par with [OpenAI o1](/openai/o1), but open-sourced and with fully open reasoning tok */
-  'deepseek/deepseek-r1': {
-    name: 'DeepSeek: R1',
-    provider: 'DeepSeek',
-    description:
-      'DeepSeek R1 is here: Performance on par with [OpenAI o1](/openai/o1), but open-sourced and with fully open reasoning tok',
-    contextLength: 163_840,
-    maxCompletionTokens: 16_000,
-    pricing: { promptPerMToken: 0.7, completionPerMToken: 2.5 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -394,7 +498,7 @@ export const OPENROUTER_MODELS = {
     description:
       "DeepSeek-V3.1 Terminus is an update to [DeepSeek V3.1](/deepseek/deepseek-chat-v3.1) that maintains the model's original",
     contextLength: 163_840,
-    maxCompletionTokens: 32_768,
+    maxCompletionTokens: 147_456,
     pricing: { promptPerMToken: 0.27, completionPerMToken: 1 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
@@ -407,8 +511,8 @@ export const OPENROUTER_MODELS = {
     description:
       'DeepSeek-V3.2 is a large language model designed to harmonize high computational efficiency with strong reasoning and ag',
     contextLength: 163_840,
-    maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.269, completionPerMToken: 0.4 },
+    maxCompletionTokens: 147_456,
+    pricing: { promptPerMToken: 0.26, completionPerMToken: 0.38 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -421,7 +525,7 @@ export const OPENROUTER_MODELS = {
       'DeepSeek V4 Flash is an efficiency-optimized Mixture-of-Experts model from DeepSeek with 284B total parameters and 13B a',
     contextLength: 1_048_576,
     maxCompletionTokens: 393_216,
-    pricing: { promptPerMToken: 0.14, completionPerMToken: 0.28 },
+    pricing: { promptPerMToken: 0.09, completionPerMToken: 0.18 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -434,21 +538,151 @@ export const OPENROUTER_MODELS = {
       'DeepSeek V4 Flash 0731 is a sparse mixture-of-experts model from DeepSeek, with 13B active parameters out of 284B total.',
     contextLength: 1_048_576,
     maxCompletionTokens: 384_000,
-    pricing: { promptPerMToken: 0.08, completionPerMToken: 0.18 },
+    pricing: { promptPerMToken: 0.06, completionPerMToken: 0.18 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Gemini 2.5 Flash is Google\'s state-of-the-art workhorse model, specifically designed for advanced reasoning, coding, mat */
-  'google/gemini-2.5-flash': {
-    name: 'Google: Gemini 2.5 Flash',
-    provider: 'Google',
+  /** DeepSeek V4 Flash 0731 is a sparse mixture-of-experts model from DeepSeek, with 13B active parameters out of 284B total. */
+  'deepseek/deepseek-v4-flash-0731:batch': {
+    name: 'DeepSeek: DeepSeek V4 Flash 0731 (batch)',
+    provider: 'DeepSeek',
     description:
-      "Gemini 2.5 Flash is Google's state-of-the-art workhorse model, specifically designed for advanced reasoning, coding, mat",
+      'DeepSeek V4 Flash 0731 is a sparse mixture-of-experts model from DeepSeek, with 13B active parameters out of 284B total.',
     contextLength: 1_048_576,
-    maxCompletionTokens: 65_535,
-    pricing: { promptPerMToken: 0.3, completionPerMToken: 2.5 },
-    modalities: ['file', 'image', 'text', 'audio', 'video'],
+    maxCompletionTokens: 384_000,
+    pricing: { promptPerMToken: 0.048, completionPerMToken: 0.144 },
+    modalities: ['text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4 Flash Vision Exp is an experimental vision-enabled version of [DeepSeek V4 Flash 0731](https://openrouter.ai */
+  'deepseek/deepseek-v4-flash-vision-exp': {
+    name: 'DeepSeek: DeepSeek V4 Flash Vision Exp',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4 Flash Vision Exp is an experimental vision-enabled version of [DeepSeek V4 Flash 0731](https://openrouter.ai',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 262_144,
+    pricing: { promptPerMToken: 0.216, completionPerMToken: 0.647 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4 Pro 0813 is a large-scale mixture-of-experts model from DeepSeek. This is the GA release of DeepSeek V4 Pro. */
+  'deepseek/deepseek-v4-pro-0813': {
+    name: 'DeepSeek: DeepSeek V4 Pro 0813',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4 Pro 0813 is a large-scale mixture-of-experts model from DeepSeek. This is the GA release of DeepSeek V4 Pro.',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 393_216,
+    pricing: { promptPerMToken: 0.66, completionPerMToken: 1.98 },
+    modalities: ['text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company\'s Causal Enco */
+  'deepseek/deepseek-v4.1-flash': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash',
+    provider: 'DeepSeek',
+    description:
+      "DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's Causal Enco",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.48 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek */
+  'deepseek/deepseek-v4.1-flash-1017': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash 1017',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 393_216,
+    pricing: { promptPerMToken: 0.098, completionPerMToken: 0.294 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek */
+  'deepseek/deepseek-v4.1-flash-1017:batch': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash 1017 (batch)',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 0.035, completionPerMToken: 0.149 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek */
+  'deepseek/deepseek-v4.1-flash-1017:tee': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 0.3, completionPerMToken: 1.2 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral */
+  'deepseek/deepseek-v4.1-flash-1214': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash 1214',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 0.034, completionPerMToken: 0.6 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral */
+  'deepseek/deepseek-v4.1-flash-1214:batch': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash 1214 (batch)',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 384_000,
+    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.15 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral */
+  'deepseek/deepseek-v4.1-flash-1214:tee': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 393_216,
+    pricing: { promptPerMToken: 0.55, completionPerMToken: 1.4 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company\'s Causal Enco */
+  'deepseek/deepseek-v4.1-flash:batch': {
+    name: 'DeepSeek: DeepSeek V4.1 Flash (batch)',
+    provider: 'DeepSeek',
+    description:
+      "DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's Causal Enco",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 384_000,
+    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.15 },
+    modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
@@ -461,45 +695,6 @@ export const OPENROUTER_MODELS = {
     contextLength: 1_048_576,
     maxCompletionTokens: 65_535,
     pricing: { promptPerMToken: 0.1, completionPerMToken: 0.4 },
-    modalities: ['text', 'image', 'file', 'audio', 'video'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** Gemini 2.5 Flash-Lite is a lightweight reasoning model in the Gemini 2.5 family, optimized for ultra-low latency and cos */
-  'google/gemini-2.5-flash-lite:batch': {
-    name: 'Google: Gemini 2.5 Flash Lite (batch)',
-    provider: 'Google',
-    description:
-      'Gemini 2.5 Flash-Lite is a lightweight reasoning model in the Gemini 2.5 family, optimized for ultra-low latency and cos',
-    contextLength: 1_048_576,
-    maxCompletionTokens: 65_535,
-    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.2 },
-    modalities: ['text', 'image', 'file', 'audio', 'video'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** Gemini 2.5 Flash is Google\'s state-of-the-art workhorse model, specifically designed for advanced reasoning, coding, mat */
-  'google/gemini-2.5-flash:batch': {
-    name: 'Google: Gemini 2.5 Flash (batch)',
-    provider: 'Google',
-    description:
-      "Gemini 2.5 Flash is Google's state-of-the-art workhorse model, specifically designed for advanced reasoning, coding, mat",
-    contextLength: 1_048_576,
-    maxCompletionTokens: 65_535,
-    pricing: { promptPerMToken: 0.15, completionPerMToken: 1.25 },
-    modalities: ['file', 'image', 'text', 'audio', 'video'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** Gemini 2.5 Pro is Google’s state-of-the-art AI model designed for advanced reasoning, coding, mathematics, and scientifi */
-  'google/gemini-2.5-pro:batch': {
-    name: 'Google: Gemini 2.5 Pro (batch)',
-    provider: 'Google',
-    description:
-      'Gemini 2.5 Pro is Google’s state-of-the-art AI model designed for advanced reasoning, coding, mathematics, and scientifi',
-    contextLength: 1_048_576,
-    maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.625, completionPerMToken: 5 },
     modalities: ['text', 'image', 'file', 'audio', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -537,7 +732,7 @@ export const OPENROUTER_MODELS = {
     description:
       'Gemini 3.1 Flash Image Preview, a.k.a. "Nano Banana 2," is Google’s latest state of the art image generation and editing',
     contextLength: 65_536,
-    maxCompletionTokens: 65_536,
+    maxCompletionTokens: 58_982,
     pricing: { promptPerMToken: 0.5, completionPerMToken: 3 },
     modalities: ['image', 'text'],
     capabilities: { structuredOutput: true, tools: false, reasoning: true },
@@ -681,7 +876,7 @@ export const OPENROUTER_MODELS = {
       'Gemini 3.6 Flash is a high-efficiency model from Google for coding, agentic workflows, and web and app development. It i',
     contextLength: 1_048_576,
     maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 1.5, completionPerMToken: 7.5 },
+    pricing: { promptPerMToken: 0.75, completionPerMToken: 3.75 },
     modalities: ['text', 'image', 'video', 'file', 'audio'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -694,8 +889,216 @@ export const OPENROUTER_MODELS = {
       'Gemini 3.6 Flash is a high-efficiency model from Google for coding, agentic workflows, and web and app development. It i',
     contextLength: 1_048_576,
     maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.375, completionPerMToken: 1.875 },
+    modalities: ['text', 'image', 'video', 'file', 'audio'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 3.7 Flash is a multimodal model from Google for fast agentic workflows, coding, and complex multi-step reasoning. */
+  'google/gemini-3.7-flash': {
+    name: 'Google: Gemini 3.7 Flash',
+    provider: 'Google',
+    description:
+      'Gemini 3.7 Flash is a multimodal model from Google for fast agentic workflows, coding, and complex multi-step reasoning.',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 65_536,
     pricing: { promptPerMToken: 0.75, completionPerMToken: 3.75 },
     modalities: ['text', 'image', 'video', 'file', 'audio'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 3.7 Flash is a multimodal model from Google for fast agentic workflows, coding, and complex multi-step reasoning. */
+  'google/gemini-3.7-flash:batch': {
+    name: 'Google: Gemini 3.7 Flash (batch)',
+    provider: 'Google',
+    description:
+      'Gemini 3.7 Flash is a multimodal model from Google for fast agentic workflows, coding, and complex multi-step reasoning.',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.375, completionPerMToken: 1.875 },
+    modalities: ['text', 'image', 'video', 'file', 'audio'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 3.8 Flash is Google\'s most intelligent Flash model with significant gains from 3.7 Flash across software engineer */
+  'google/gemini-3.8-flash': {
+    name: 'Google: Gemini 3.8 Flash',
+    provider: 'Google',
+    description:
+      "Gemini 3.8 Flash is Google's most intelligent Flash model with significant gains from 3.7 Flash across software engineer",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.825, completionPerMToken: 4.125 },
+    modalities: ['text', 'image', 'video', 'file', 'audio'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 3.8 Flash is Google\'s most intelligent Flash model with significant gains from 3.7 Flash across software engineer */
+  'google/gemini-3.8-flash:batch': {
+    name: 'Google: Gemini 3.8 Flash (batch)',
+    provider: 'Google',
+    description:
+      "Gemini 3.8 Flash is Google's most intelligent Flash model with significant gains from 3.7 Flash across software engineer",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.375, completionPerMToken: 1.875 },
+    modalities: ['text', 'image', 'video', 'file', 'audio'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Argon is Google\'s flagship reasoning model, built for complex software engineering, deep mathematical and scien */
+  'google/gemini-4-argon': {
+    name: 'Google: Gemini 4 Argon',
+    provider: 'Google',
+    description:
+      "Gemini 4 Argon is Google's flagship reasoning model, built for complex software engineering, deep mathematical and scien",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Argon is Google\'s flagship reasoning model, built for complex software engineering, deep mathematical and scien */
+  'google/gemini-4-argon:batch': {
+    name: 'Google: Gemini 4 Argon (batch)',
+    provider: 'Google',
+    description:
+      "Gemini 4 Argon is Google's flagship reasoning model, built for complex software engineering, deep mathematical and scien",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 32_768,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Carbon is a frontier Gemini 4 model from Google for coding, agentic and complex reasoning work. It takes text,  */
+  'google/gemini-4-carbon': {
+    name: 'Google: Gemini 4 Carbon',
+    provider: 'Google',
+    description:
+      'Gemini 4 Carbon is a frontier Gemini 4 model from Google for coding, agentic and complex reasoning work. It takes text, ',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Carbon is a frontier Gemini 4 model from Google for coding, agentic and complex reasoning work. It takes text,  */
+  'google/gemini-4-carbon:batch': {
+    name: 'Google: Gemini 4 Carbon (batch)',
+    provider: 'Google',
+    description:
+      'Gemini 4 Carbon is a frontier Gemini 4 model from Google for coding, agentic and complex reasoning work. It takes text, ',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Hydrogen is the high-efficiency workhorse model of the Gemini 4 family from Google, built for high-throughput a */
+  'google/gemini-4-hydrogen': {
+    name: 'Google: Gemini 4 Hydrogen',
+    provider: 'Google',
+    description:
+      'Gemini 4 Hydrogen is the high-efficiency workhorse model of the Gemini 4 family from Google, built for high-throughput a',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 1.5, completionPerMToken: 7.5 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Hydrogen is the high-efficiency workhorse model of the Gemini 4 family from Google, built for high-throughput a */
+  'google/gemini-4-hydrogen:batch': {
+    name: 'Google: Gemini 4 Hydrogen (batch)',
+    provider: 'Google',
+    description:
+      'Gemini 4 Hydrogen is the high-efficiency workhorse model of the Gemini 4 family from Google, built for high-throughput a',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 0.75, completionPerMToken: 3.75 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic work. It is s */
+  'google/gemini-4-neon': {
+    name: 'Google: Gemini 4 Neon',
+    provider: 'Google',
+    description:
+      'Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic work. It is s',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 3, completionPerMToken: 15 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic work. It is s */
+  'google/gemini-4-neon:batch': {
+    name: 'Google: Gemini 4 Neon (batch)',
+    provider: 'Google',
+    description:
+      'Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic work. It is s',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 1.5, completionPerMToken: 7.5 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates tex */
+  'google/gemini-helium': {
+    name: 'Google: Gemini Helium',
+    provider: 'Google',
+    description:
+      'Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates tex',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 1.5, completionPerMToken: 7.5 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates tex */
+  'google/gemini-helium:batch': {
+    name: 'Google: Gemini Helium (batch)',
+    provider: 'Google',
+    description:
+      'Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates tex',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.75, completionPerMToken: 3.75 },
+    modalities: ['audio', 'file', 'image', 'text', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google\'s image generation and editing model on the Flash tier, succeeding Na */
+  'google/gemini-nano-banana-2.1': {
+    name: 'Google: Nano Banana 2.1',
+    provider: 'Google',
+    description:
+      "Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google's image generation and editing model on the Flash tier, succeeding Na",
+    contextLength: 65_536,
+    maxCompletionTokens: 58_982,
+    pricing: { promptPerMToken: 1.5, completionPerMToken: 7.5 },
+    modalities: ['image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google\'s image generation and editing model on the Flash tier, succeeding Na */
+  'google/gemini-nano-banana-2.1:batch': {
+    name: 'Google: Nano Banana 2.1 (batch)',
+    provider: 'Google',
+    description:
+      "Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google's image generation and editing model on the Flash tier, succeeding Na",
+    contextLength: 65_536,
+    maxCompletionTokens: 58_982,
+    pricing: { promptPerMToken: 0.75, completionPerMToken: 3.75 },
+    modalities: ['image', 'text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
@@ -706,7 +1109,7 @@ export const OPENROUTER_MODELS = {
     description:
       'Llama 3.2 3B is a 3-billion-parameter multilingual large language model, optimized for advanced natural language process',
     contextLength: 131_072,
-    maxCompletionTokens: 131_072,
+    maxCompletionTokens: 117_964,
     pricing: { promptPerMToken: 0.05, completionPerMToken: 0.33 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: false, reasoning: false },
@@ -719,8 +1122,8 @@ export const OPENROUTER_MODELS = {
     description:
       'The Meta Llama 3.3 multilingual large language model (LLM) is a pretrained and instruction tuned generative model in 70B',
     contextLength: 131_072,
-    maxCompletionTokens: 16_384,
-    pricing: { promptPerMToken: 0.1, completionPerMToken: 0.32 },
+    maxCompletionTokens: 32_768,
+    pricing: { promptPerMToken: 0.59, completionPerMToken: 0.79 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
@@ -731,9 +1134,9 @@ export const OPENROUTER_MODELS = {
     provider: 'Meta',
     description:
       'Llama 4 Maverick 17B Instruct (128E) is a high-capacity multimodal language model from Meta, built on a mixture-of-exper',
-    contextLength: 1_048_576,
-    maxCompletionTokens: null,
-    pricing: { promptPerMToken: 0.2, completionPerMToken: 0.696 },
+    contextLength: 524_288,
+    maxCompletionTokens: 32_768,
+    pricing: { promptPerMToken: 0.35, completionPerMToken: 1 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
@@ -758,8 +1161,21 @@ export const OPENROUTER_MODELS = {
     description:
       "Mistral's cutting-edge language model for coding released end of July 2025. Codestral specializes in low-latency, high-f",
     contextLength: 256_000,
-    maxCompletionTokens: null,
+    maxCompletionTokens: 204_800,
     pricing: { promptPerMToken: 0.3, completionPerMToken: 0.9 },
+    modalities: ['text', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: false },
+  },
+
+  /** Mistral\'s cutting-edge language model for coding released end of July 2025. Codestral specializes in low-latency, high-f */
+  'mistralai/codestral-2508:batch': {
+    name: 'Mistral: Codestral 2508 (batch)',
+    provider: 'Mistral',
+    description:
+      "Mistral's cutting-edge language model for coding released end of July 2025. Codestral specializes in low-latency, high-f",
+    contextLength: 256_000,
+    maxCompletionTokens: 204_800,
+    pricing: { promptPerMToken: 0.15, completionPerMToken: 0.45 },
     modalities: ['text', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
@@ -771,7 +1187,7 @@ export const OPENROUTER_MODELS = {
     description:
       'The largest model in the Ministral 3 family, Ministral 3 14B offers frontier capabilities and performance comparable to ',
     contextLength: 262_144,
-    maxCompletionTokens: null,
+    maxCompletionTokens: 209_715,
     pricing: { promptPerMToken: 0.2, completionPerMToken: 0.2 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
@@ -784,7 +1200,7 @@ export const OPENROUTER_MODELS = {
     description:
       'The smallest model in the Ministral 3 family, Ministral 3 3B is a powerful, efficient tiny language model with vision ca',
     contextLength: 131_072,
-    maxCompletionTokens: null,
+    maxCompletionTokens: 104_857,
     pricing: { promptPerMToken: 0.1, completionPerMToken: 0.1 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
@@ -797,10 +1213,49 @@ export const OPENROUTER_MODELS = {
     description:
       'A balanced model in the Ministral 3 family, Ministral 3 8B is a powerful, efficient tiny language model with vision capa',
     contextLength: 262_144,
-    maxCompletionTokens: null,
+    maxCompletionTokens: 209_715,
     pricing: { promptPerMToken: 0.15, completionPerMToken: 0.15 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
+  },
+
+  /** A balanced model in the Ministral 3 family, Ministral 3 8B is a powerful, efficient tiny language model with vision capa */
+  'mistralai/ministral-8b-2512:batch': {
+    name: 'Mistral: Ministral 3 8B 2512 (batch)',
+    provider: 'Mistral',
+    description:
+      'A balanced model in the Ministral 3 family, Ministral 3 8B is a powerful, efficient tiny language model with vision capa',
+    contextLength: 262_144,
+    maxCompletionTokens: 209_715,
+    pricing: { promptPerMToken: 0.075, completionPerMToken: 0.075 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: false },
+  },
+
+  /** Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, */
+  'mistralai/mistral-5-flash': {
+    name: 'Mistral: Mistral 5 Flash',
+    provider: 'Mistral',
+    description:
+      'Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning,',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 262_144,
+    pricing: { promptPerMToken: 0.084, completionPerMToken: 0.24 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning,  */
+  'mistralai/mistral-5-nano': {
+    name: 'Mistral: Mistral 5 Nano',
+    provider: 'Mistral',
+    description:
+      'Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, ',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 262_144,
+    pricing: { promptPerMToken: 0.042, completionPerMToken: 0.12 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
   /** Mistral Large 3 2512 is Mistral’s most capable model to date, featuring a sparse mixture-of-experts architecture with 41 */
@@ -810,10 +1265,36 @@ export const OPENROUTER_MODELS = {
     description:
       'Mistral Large 3 2512 is Mistral’s most capable model to date, featuring a sparse mixture-of-experts architecture with 41',
     contextLength: 262_144,
-    maxCompletionTokens: null,
+    maxCompletionTokens: 209_715,
     pricing: { promptPerMToken: 0.5, completionPerMToken: 1.5 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
+  },
+
+  /** Mistral Large 3 2512 is Mistral’s most capable model to date, featuring a sparse mixture-of-experts architecture with 41 */
+  'mistralai/mistral-large-2512:batch': {
+    name: 'Mistral: Mistral Large 3 2512 (batch)',
+    provider: 'Mistral',
+    description:
+      'Mistral Large 3 2512 is Mistral’s most capable model to date, featuring a sparse mixture-of-experts architecture with 41',
+    contextLength: 262_144,
+    maxCompletionTokens: 209_715,
+    pricing: { promptPerMToken: 0.25, completionPerMToken: 0.75 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: false },
+  },
+
+  /** Mistral Large 4 is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and a */
+  'mistralai/mistral-large-4-0': {
+    name: 'Mistral: Mistral Large 4',
+    provider: 'Mistral',
+    description:
+      'Mistral Large 4 is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and a',
+    contextLength: 1_048_576,
+    maxCompletionTokens: 262_144,
+    pricing: { promptPerMToken: 0.7, completionPerMToken: 2.1 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
   /** Mistral Medium 3.5 is a dense 128B instruction-following model from Mistral AI. It supports text and image inputs with t */
@@ -823,23 +1304,23 @@ export const OPENROUTER_MODELS = {
     description:
       'Mistral Medium 3.5 is a dense 128B instruction-following model from Mistral AI. It supports text and image inputs with t',
     contextLength: 262_144,
-    maxCompletionTokens: null,
+    maxCompletionTokens: 209_715,
     pricing: { promptPerMToken: 1.5, completionPerMToken: 7.5 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Mistral Medium 3.1 is an updated version of Mistral Medium 3, which is a high-performance enterprise-grade language mode */
-  'mistralai/mistral-medium-3.1': {
-    name: 'Mistral: Mistral Medium 3.1',
+  /** Mistral Medium 3.5 is a dense 128B instruction-following model from Mistral AI. It supports text and image inputs with t */
+  'mistralai/mistral-medium-3-5:batch': {
+    name: 'Mistral: Mistral Medium 3.5 (batch)',
     provider: 'Mistral',
     description:
-      'Mistral Medium 3.1 is an updated version of Mistral Medium 3, which is a high-performance enterprise-grade language mode',
-    contextLength: 131_072,
-    maxCompletionTokens: null,
-    pricing: { promptPerMToken: 0.4, completionPerMToken: 2 },
+      'Mistral Medium 3.5 is a dense 128B instruction-following model from Mistral AI. It supports text and image inputs with t',
+    contextLength: 262_144,
+    maxCompletionTokens: 209_715,
+    pricing: { promptPerMToken: 0.75, completionPerMToken: 3.75 },
     modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: false },
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
   /** GPT-4.1 is a flagship large language model optimized for advanced instruction following, real-world software engineering */
@@ -888,21 +1369,8 @@ export const OPENROUTER_MODELS = {
     description:
       'For tasks that demand low latency, GPT‑4.1 nano is the fastest and cheapest model in the GPT-4.1 series. It delivers exc',
     contextLength: 1_047_576,
-    maxCompletionTokens: 32_768,
+    maxCompletionTokens: 942_818,
     pricing: { promptPerMToken: 0.1, completionPerMToken: 0.4 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: false },
-  },
-
-  /** For tasks that demand low latency, GPT‑4.1 nano is the fastest and cheapest model in the GPT-4.1 series. It delivers exc */
-  'openai/gpt-4.1-nano:batch': {
-    name: 'OpenAI: GPT-4.1 Nano (batch)',
-    provider: 'OpenAI',
-    description:
-      'For tasks that demand low latency, GPT‑4.1 nano is the fastest and cheapest model in the GPT-4.1 series. It delivers exc',
-    contextLength: 1_047_576,
-    maxCompletionTokens: 32_768,
-    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.2 },
     modalities: ['image', 'text', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
@@ -985,19 +1453,6 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** GPT-5-Codex is a specialized version of GPT-5 optimized for software engineering and coding workflows. It is designed fo */
-  'openai/gpt-5-codex:batch': {
-    name: 'OpenAI: GPT-5 Codex (batch)',
-    provider: 'OpenAI',
-    description:
-      'GPT-5-Codex is a specialized version of GPT-5 optimized for software engineering and coding workflows. It is designed fo',
-    contextLength: 400_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 0.625, completionPerMToken: 5 },
-    modalities: ['text', 'image'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
   /** GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instru */
   'openai/gpt-5-mini': {
     name: 'OpenAI: GPT-5 Mini',
@@ -1005,21 +1460,8 @@ export const OPENROUTER_MODELS = {
     description:
       'GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instru',
     contextLength: 400_000,
-    maxCompletionTokens: 128_000,
+    maxCompletionTokens: 360_000,
     pricing: { promptPerMToken: 0.25, completionPerMToken: 2 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instru */
-  'openai/gpt-5-mini:batch': {
-    name: 'OpenAI: GPT-5 Mini (batch)',
-    provider: 'OpenAI',
-    description:
-      'GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instru',
-    contextLength: 400_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 0.125, completionPerMToken: 1 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1031,47 +1473,8 @@ export const OPENROUTER_MODELS = {
     description:
       'GPT-5-Nano is the smallest and fastest variant in the GPT-5 system, optimized for developer tools, rapid interactions, a',
     contextLength: 400_000,
-    maxCompletionTokens: 128_000,
+    maxCompletionTokens: 360_000,
     pricing: { promptPerMToken: 0.05, completionPerMToken: 0.4 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** GPT-5-Nano is the smallest and fastest variant in the GPT-5 system, optimized for developer tools, rapid interactions, a */
-  'openai/gpt-5-nano:batch': {
-    name: 'OpenAI: GPT-5 Nano (batch)',
-    provider: 'OpenAI',
-    description:
-      'GPT-5-Nano is the smallest and fastest variant in the GPT-5 system, optimized for developer tools, rapid interactions, a',
-    contextLength: 400_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 0.025, completionPerMToken: 0.2 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** GPT-5 Pro is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience.  */
-  'openai/gpt-5-pro:batch': {
-    name: 'OpenAI: GPT-5 Pro (batch)',
-    provider: 'OpenAI',
-    description:
-      'GPT-5 Pro is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. ',
-    contextLength: 400_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 7.5, completionPerMToken: 60 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** GPT-5 is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It i */
-  'openai/gpt-5:batch': {
-    name: 'OpenAI: GPT-5 (batch)',
-    provider: 'OpenAI',
-    description:
-      'GPT-5 is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It i',
-    contextLength: 400_000,
-    maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 0.625, completionPerMToken: 5 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1160,7 +1563,7 @@ export const OPENROUTER_MODELS = {
     description:
       'GPT-5.2 Chat (AKA Instant) is the fast, lightweight member of the 5.2 family, optimized for low-latency chat while retai',
     contextLength: 128_000,
-    maxCompletionTokens: 16_384,
+    maxCompletionTokens: 32_000,
     pricing: { promptPerMToken: 1.75, completionPerMToken: 14 },
     modalities: ['file', 'image', 'text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
@@ -1203,19 +1606,6 @@ export const OPENROUTER_MODELS = {
     pricing: { promptPerMToken: 0.875, completionPerMToken: 7 },
     modalities: ['file', 'image', 'text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** GPT-5.3 Chat is an update to ChatGPT\'s most-used model that makes everyday conversations smoother, more useful, and more */
-  'openai/gpt-5.3-chat': {
-    name: 'OpenAI: GPT-5.3 Chat',
-    provider: 'OpenAI',
-    description:
-      "GPT-5.3 Chat is an update to ChatGPT's most-used model that makes everyday conversations smoother, more useful, and more",
-    contextLength: 128_000,
-    maxCompletionTokens: 16_384,
-    pricing: { promptPerMToken: 1.75, completionPerMToken: 14 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
 
   /** GPT-5.3-Codex is OpenAI’s most advanced agentic coding model, combining the frontier software engineering performance of */
@@ -1374,6 +1764,19 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** GPT-5.6 Cyber is OpenAI\'s purpose-trained cybersecurity model for approved defenders conducting authorized vulnerability */
+  'openai/gpt-5.6-cyber': {
+    name: 'OpenAI: GPT-5.6 Cyber',
+    provider: 'OpenAI',
+    description:
+      "GPT-5.6 Cyber is OpenAI's purpose-trained cybersecurity model for approved defenders conducting authorized vulnerability",
+    contextLength: 400_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 12.5, completionPerMToken: 75 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
   /** GPT-5.6 Luna is a fast, cost-efficient model in OpenAI\'s GPT-5.6 series. It is suited for high-volume, latency-sensitive */
   'openai/gpt-5.6-luna': {
     name: 'OpenAI: GPT-5.6 Luna',
@@ -1382,7 +1785,7 @@ export const OPENROUTER_MODELS = {
       "GPT-5.6 Luna is a fast, cost-efficient model in OpenAI's GPT-5.6 series. It is suited for high-volume, latency-sensitive",
     contextLength: 1_050_000,
     maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 0.1, completionPerMToken: 0.6 },
+    pricing: { promptPerMToken: 0.2, completionPerMToken: 1.2 },
     modalities: ['file', 'image', 'text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1460,7 +1863,7 @@ export const OPENROUTER_MODELS = {
       "GPT-5.6 Terra is a balanced model in OpenAI's GPT-5.6 series, positioned between the flagship Sol tier and the cost-effi",
     contextLength: 1_050_000,
     maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 1, completionPerMToken: 6 },
+    pricing: { promptPerMToken: 2, completionPerMToken: 12 },
     modalities: ['file', 'image', 'text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1491,6 +1894,305 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** GPT-6 Astra is OpenAI\'s flagship model for demanding end-to-end work. It is suited for advanced analysis, software engin */
+  'openai/gpt-6-astra': {
+    name: 'OpenAI: GPT-6 Astra',
+    provider: 'OpenAI',
+    description:
+      "GPT-6 Astra is OpenAI's flagship model for demanding end-to-end work. It is suited for advanced analysis, software engin",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 10, completionPerMToken: 50 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Astra Pro is the same underlying model as [GPT-6 Astra](https://openrouter.ai/openai/gpt-6-astra), served with `re */
+  'openai/gpt-6-astra-pro:batch': {
+    name: 'OpenAI: GPT-6 Astra Pro (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6 Astra Pro is the same underlying model as [GPT-6 Astra](https://openrouter.ai/openai/gpt-6-astra), served with `re',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 5, completionPerMToken: 25 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Astra is OpenAI\'s flagship model for demanding end-to-end work. It is suited for advanced analysis, software engin */
+  'openai/gpt-6-astra:batch': {
+    name: 'OpenAI: GPT-6 Astra (batch)',
+    provider: 'OpenAI',
+    description:
+      "GPT-6 Astra is OpenAI's flagship model for demanding end-to-end work. It is suited for advanced analysis, software engin",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 5, completionPerMToken: 25 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Luna is the fast, cost-efficient model in OpenAI\'s GPT-6 series, positioned below GPT-6 Sol. It is suited for high */
+  'openai/gpt-6-luna': {
+    name: 'OpenAI: GPT-6 Luna',
+    provider: 'OpenAI',
+    description:
+      "GPT-6 Luna is the fast, cost-efficient model in OpenAI's GPT-6 series, positioned below GPT-6 Sol. It is suited for high",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 0.1, completionPerMToken: 0.5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Luna Pro is the same underlying model as [GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna), served with `reaso */
+  'openai/gpt-6-luna-pro:batch': {
+    name: 'OpenAI: GPT-6 Luna Pro (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6 Luna Pro is the same underlying model as [GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna), served with `reaso',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.25 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Luna is the fast, cost-efficient model in OpenAI\'s GPT-6 series, positioned below GPT-6 Sol. It is suited for high */
+  'openai/gpt-6-luna:batch': {
+    name: 'OpenAI: GPT-6 Luna (batch)',
+    provider: 'OpenAI',
+    description:
+      "GPT-6 Luna is the fast, cost-efficient model in OpenAI's GPT-6 series, positioned below GPT-6 Sol. It is suited for high",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.25 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Sol is the cost-efficient high-end model in OpenAI\'s GPT-6 series, positioned below the flagship GPT-6 Astra and a */
+  'openai/gpt-6-sol': {
+    name: 'OpenAI: GPT-6 Sol',
+    provider: 'OpenAI',
+    description:
+      "GPT-6 Sol is the cost-efficient high-end model in OpenAI's GPT-6 series, positioned below the flagship GPT-6 Astra and a",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Sol Pro is the same underlying model as [GPT-6 Sol](https://openrouter.ai/openai/gpt-6-sol), served with `reasonin */
+  'openai/gpt-6-sol-pro:batch': {
+    name: 'OpenAI: GPT-6 Sol Pro (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6 Sol Pro is the same underlying model as [GPT-6 Sol](https://openrouter.ai/openai/gpt-6-sol), served with `reasonin',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6 Sol is the cost-efficient high-end model in OpenAI\'s GPT-6 series, positioned below the flagship GPT-6 Astra and a */
+  'openai/gpt-6-sol:batch': {
+    name: 'OpenAI: GPT-6 Sol (batch)',
+    provider: 'OpenAI',
+    description:
+      "GPT-6 Sol is the cost-efficient high-end model in OpenAI's GPT-6 series, positioned below the flagship GPT-6 Astra and a",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is */
+  'openai/gpt-6.1-sol': {
+    name: 'OpenAI: GPT-6.1 Sol',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.1 Sol Pro is the same underlying model as [GPT-6.1 Sol](https://openrouter.ai/openai/gpt-6.1-sol), served with `re */
+  'openai/gpt-6.1-sol-pro:batch': {
+    name: 'OpenAI: GPT-6.1 Sol Pro (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.1 Sol Pro is the same underlying model as [GPT-6.1 Sol](https://openrouter.ai/openai/gpt-6.1-sol), served with `re',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is */
+  'openai/gpt-6.1-sol:batch': {
+    name: 'OpenAI: GPT-6.1 Sol (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.1 Terra is the mid-tier model in OpenAI\'s GPT-6.1 series, priced below GPT-6.1 Sol. It is suited for everyday agen */
+  'openai/gpt-6.1-terra': {
+    name: 'OpenAI: GPT-6.1 Terra',
+    provider: 'OpenAI',
+    description:
+      "GPT-6.1 Terra is the mid-tier model in OpenAI's GPT-6.1 series, priced below GPT-6.1 Sol. It is suited for everyday agen",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.1 Terra Pro is the same underlying model as [GPT-6.1 Terra](https://openrouter.ai/openai/gpt-6.1-terra), served wi */
+  'openai/gpt-6.1-terra-pro:batch': {
+    name: 'OpenAI: GPT-6.1 Terra Pro (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.1 Terra Pro is the same underlying model as [GPT-6.1 Terra](https://openrouter.ai/openai/gpt-6.1-terra), served wi',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 0.5, completionPerMToken: 2.5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.1 Terra is the mid-tier model in OpenAI\'s GPT-6.1 series, priced below GPT-6.1 Sol. It is suited for everyday agen */
+  'openai/gpt-6.1-terra:batch': {
+    name: 'OpenAI: GPT-6.1 Terra (batch)',
+    provider: 'OpenAI',
+    description:
+      "GPT-6.1 Terra is the mid-tier model in OpenAI's GPT-6.1 series, priced below GPT-6.1 Sol. It is suited for everyday agen",
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 0.5, completionPerMToken: 2.5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.2 Astra is the flagship model in the GPT-6.2 series from OpenAI, built for the hardest projects. It is suited for  */
+  'openai/gpt-6.2-astra': {
+    name: 'OpenAI: GPT-6.2 Astra',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.2 Astra is the flagship model in the GPT-6.2 series from OpenAI, built for the hardest projects. It is suited for ',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 8, completionPerMToken: 40 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.2 Astra Pro is the same underlying model as [GPT-6.2 Astra](https://openrouter.ai/openai/gpt-6.2-astra), served wi */
+  'openai/gpt-6.2-astra-pro:batch': {
+    name: 'OpenAI: GPT-6.2 Astra Pro (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.2 Astra Pro is the same underlying model as [GPT-6.2 Astra](https://openrouter.ai/openai/gpt-6.2-astra), served wi',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.2 Astra is the flagship model in the GPT-6.2 series from OpenAI, built for the hardest projects. It is suited for  */
+  'openai/gpt-6.2-astra:batch': {
+    name: 'OpenAI: GPT-6.2 Astra (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.2 Astra is the flagship model in the GPT-6.2 series from OpenAI, built for the hardest projects. It is suited for ',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.2 Sol is an upgrade to GPT-6.1 Sol from OpenAI, positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series. */
+  'openai/gpt-6.2-sol': {
+    name: 'OpenAI: GPT-6.2 Sol',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.2 Sol is an upgrade to GPT-6.1 Sol from OpenAI, positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series.',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.2 Sol Pro is the same underlying model as [GPT-6.2 Sol](https://openrouter.ai/openai/gpt-6.2-sol), served with `re */
+  'openai/gpt-6.2-sol-pro:batch': {
+    name: 'OpenAI: GPT-6.2 Sol Pro (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.2 Sol Pro is the same underlying model as [GPT-6.2 Sol](https://openrouter.ai/openai/gpt-6.2-sol), served with `re',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.2 Sol is an upgrade to GPT-6.1 Sol from OpenAI, positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series. */
+  'openai/gpt-6.2-sol:batch': {
+    name: 'OpenAI: GPT-6.2 Sol (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.2 Sol is an upgrade to GPT-6.1 Sol from OpenAI, positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series.',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['file', 'image', 'text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agen */
+  'openai/gpt-6.3-astra': {
+    name: 'OpenAI: GPT-6.3 Astra',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agen',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 8, completionPerMToken: 40 },
+    modalities: ['file', 'image', 'text', 'audio'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agen */
+  'openai/gpt-6.3-astra:batch': {
+    name: 'OpenAI: GPT-6.3 Astra (batch)',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agen',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['file', 'image', 'text', 'audio'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
   /** GPT Chat Latest points to OpenAI\'s stable API alias `chat-latest` that always resolves to the latest Instant chat model  */
   'openai/gpt-chat-latest': {
     name: 'OpenAI: GPT Chat Latest',
@@ -1502,162 +2204,6 @@ export const OPENROUTER_MODELS = {
     pricing: { promptPerMToken: 5, completionPerMToken: 30 },
     modalities: ['text', 'image', 'file'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
-  },
-
-  /** The latest and strongest model family from OpenAI, o1 is designed to spend more time thinking before responding. The o1  */
-  'openai/o1': {
-    name: 'OpenAI: o1',
-    provider: 'OpenAI',
-    description:
-      'The latest and strongest model family from OpenAI, o1 is designed to spend more time thinking before responding. The o1 ',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 15, completionPerMToken: 60 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** The o1 series of models are trained with reinforcement learning to think before they answer and perform complex reasonin */
-  'openai/o1-pro:batch': {
-    name: 'OpenAI: o1-pro (batch)',
-    provider: 'OpenAI',
-    description:
-      'The o1 series of models are trained with reinforcement learning to think before they answer and perform complex reasonin',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 75, completionPerMToken: 300 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: false, reasoning: true },
-  },
-
-  /** The latest and strongest model family from OpenAI, o1 is designed to spend more time thinking before responding. The o1  */
-  'openai/o1:batch': {
-    name: 'OpenAI: o1 (batch)',
-    provider: 'OpenAI',
-    description:
-      'The latest and strongest model family from OpenAI, o1 is designed to spend more time thinking before responding. The o1 ',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 7.5, completionPerMToken: 30 },
-    modalities: ['text', 'image', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual rea */
-  'openai/o3': {
-    name: 'OpenAI: o3',
-    provider: 'OpenAI',
-    description:
-      'o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual rea',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 2, completionPerMToken: 8 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** OpenAI o3-mini is a cost-efficient language model optimized for STEM reasoning tasks, particularly excelling in science, */
-  'openai/o3-mini': {
-    name: 'OpenAI: o3 Mini',
-    provider: 'OpenAI',
-    description:
-      'OpenAI o3-mini is a cost-efficient language model optimized for STEM reasoning tasks, particularly excelling in science,',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 1.1, completionPerMToken: 4.4 },
-    modalities: ['text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** OpenAI o3-mini-high is the same model as [o3-mini](/openai/o3-mini) with reasoning_effort set to high. o3-mini is a cost */
-  'openai/o3-mini-high:batch': {
-    name: 'OpenAI: o3 Mini High (batch)',
-    provider: 'OpenAI',
-    description:
-      'OpenAI o3-mini-high is the same model as [o3-mini](/openai/o3-mini) with reasoning_effort set to high. o3-mini is a cost',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 0.55, completionPerMToken: 2.2 },
-    modalities: ['text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** OpenAI o3-mini is a cost-efficient language model optimized for STEM reasoning tasks, particularly excelling in science, */
-  'openai/o3-mini:batch': {
-    name: 'OpenAI: o3 Mini (batch)',
-    provider: 'OpenAI',
-    description:
-      'OpenAI o3-mini is a cost-efficient language model optimized for STEM reasoning tasks, particularly excelling in science,',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 0.55, completionPerMToken: 2.2 },
-    modalities: ['text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** The o-series of models are trained with reinforcement learning to think before they answer and perform complex reasoning */
-  'openai/o3-pro:batch': {
-    name: 'OpenAI: o3 Pro (batch)',
-    provider: 'OpenAI',
-    description:
-      'The o-series of models are trained with reinforcement learning to think before they answer and perform complex reasoning',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 10, completionPerMToken: 40 },
-    modalities: ['text', 'file', 'image'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual rea */
-  'openai/o3:batch': {
-    name: 'OpenAI: o3 (batch)',
-    provider: 'OpenAI',
-    description:
-      'o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual rea',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 1, completionPerMToken: 4 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retain */
-  'openai/o4-mini': {
-    name: 'OpenAI: o4 Mini',
-    provider: 'OpenAI',
-    description:
-      'OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retain',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 1.1, completionPerMToken: 4.4 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** OpenAI o4-mini-high is the same model as [o4-mini](/openai/o4-mini) with reasoning_effort set to high. OpenAI o4-mini is */
-  'openai/o4-mini-high:batch': {
-    name: 'OpenAI: o4 Mini High (batch)',
-    provider: 'OpenAI',
-    description:
-      'OpenAI o4-mini-high is the same model as [o4-mini](/openai/o4-mini) with reasoning_effort set to high. OpenAI o4-mini is',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 0.55, completionPerMToken: 2.2 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retain */
-  'openai/o4-mini:batch': {
-    name: 'OpenAI: o4 Mini (batch)',
-    provider: 'OpenAI',
-    description:
-      'OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retain',
-    contextLength: 200_000,
-    maxCompletionTokens: 100_000,
-    pricing: { promptPerMToken: 0.55, completionPerMToken: 2.2 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
   /** Qwen3-235B-A22B-Instruct-2507 is a multilingual, instruction-tuned mixture-of-experts language model based on the Qwen3- */
@@ -1699,19 +2245,6 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
 
-  /** Qwen3-Max is an updated release built on the Qwen3 series, offering major improvements in reasoning, instruction followi */
-  'qwen/qwen3-max': {
-    name: 'Qwen: Qwen3 Max',
-    provider: 'Qwen',
-    description:
-      'Qwen3-Max is an updated release built on the Qwen3 series, offering major improvements in reasoning, instruction followi',
-    contextLength: 262_144,
-    maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.78, completionPerMToken: 3.9 },
-    modalities: ['text'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: false },
-  },
-
   /** The Qwen3.5 122B-A10B native vision-language model is built on a hybrid architecture that integrates a linear attention  */
   'qwen/qwen3.5-122b-a10b': {
     name: 'Qwen: Qwen3.5-122B-A10B',
@@ -1719,8 +2252,8 @@ export const OPENROUTER_MODELS = {
     description:
       'The Qwen3.5 122B-A10B native vision-language model is built on a hybrid architecture that integrates a linear attention ',
     contextLength: 262_144,
-    maxCompletionTokens: 81_920,
-    pricing: { promptPerMToken: 0.29, completionPerMToken: 2.4 },
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.26, completionPerMToken: 2.08 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1732,8 +2265,21 @@ export const OPENROUTER_MODELS = {
     description:
       'The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response t',
     contextLength: 262_144,
-    maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.195, completionPerMToken: 1.56 },
+    maxCompletionTokens: 81_920,
+    pricing: { promptPerMToken: 0.26, completionPerMToken: 2.6 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response t */
+  'qwen/qwen3.5-27b:tee': {
+    name: 'Qwen: Qwen3.5-27B (TEE)',
+    provider: 'Qwen',
+    description:
+      'The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response t',
+    contextLength: 262_144,
+    maxCompletionTokens: 235_929,
+    pricing: { promptPerMToken: 0.225, completionPerMToken: 1.88 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1745,8 +2291,8 @@ export const OPENROUTER_MODELS = {
     description:
       'The Qwen3.5 Series 35B-A3B is a native vision-language model designed with a hybrid architecture that integrates linear ',
     contextLength: 262_144,
-    maxCompletionTokens: 262_144,
-    pricing: { promptPerMToken: 0.14, completionPerMToken: 1 },
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 0.065, completionPerMToken: 0.75 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1758,8 +2304,8 @@ export const OPENROUTER_MODELS = {
     description:
       'The Qwen3.5 series 397B-A17B native vision-language model is built on a hybrid architecture that integrates a linear att',
     contextLength: 262_144,
-    maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.39, completionPerMToken: 2.34 },
+    maxCompletionTokens: 81_920,
+    pricing: { promptPerMToken: 0.45, completionPerMToken: 3 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1771,8 +2317,8 @@ export const OPENROUTER_MODELS = {
     description:
       'Qwen3.5-9B is a multimodal foundation model from the Qwen3.5 family, designed to deliver strong reasoning, coding, and v',
     contextLength: 262_144,
-    maxCompletionTokens: 262_144,
-    pricing: { promptPerMToken: 0.1, completionPerMToken: 0.15 },
+    maxCompletionTokens: 40_960,
+    pricing: { promptPerMToken: 0.06, completionPerMToken: 0.088 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1823,8 +2369,21 @@ export const OPENROUTER_MODELS = {
     description:
       'Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It fea',
     contextLength: 262_144,
-    maxCompletionTokens: 262_144,
-    pricing: { promptPerMToken: 0.6, completionPerMToken: 3.6 },
+    maxCompletionTokens: 32_768,
+    pricing: { promptPerMToken: 0.45, completionPerMToken: 3.2 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It fea */
+  'qwen/qwen3.6-27b:tee': {
+    name: 'Qwen: Qwen3.6 27B (TEE)',
+    provider: 'Qwen',
+    description:
+      'Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It fea',
+    contextLength: 262_144,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.31, completionPerMToken: 3.04 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1836,8 +2395,8 @@ export const OPENROUTER_MODELS = {
     description:
       'Qwen3.6-35B-A3B is an open-weight multimodal model from Alibaba Cloud with 35 billion total parameters and 3 billion act',
     contextLength: 262_144,
-    maxCompletionTokens: 262_144,
-    pricing: { promptPerMToken: 0.15, completionPerMToken: 1 },
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.117, completionPerMToken: 0.878 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -1852,19 +2411,6 @@ export const OPENROUTER_MODELS = {
     maxCompletionTokens: 65_536,
     pricing: { promptPerMToken: 0.188, completionPerMToken: 1.125 },
     modalities: ['text', 'image', 'video'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** Qwen3.6-Max-Preview is a proprietary frontier model from Alibaba Cloud built on a sparse mixture-of-experts architecture */
-  'qwen/qwen3.6-max-preview': {
-    name: 'Qwen: Qwen3.6 Max Preview',
-    provider: 'Qwen',
-    description:
-      'Qwen3.6-Max-Preview is a proprietary frontier model from Alibaba Cloud built on a sparse mixture-of-experts architecture',
-    contextLength: 262_144,
-    maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 1.027, completionPerMToken: 6.162 },
-    modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
@@ -1907,15 +2453,184 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Qwen3.8 Max is the flagship model in Alibaba\'s Qwen3.8 series, the general-availability successor to the Qwen3.8 Max Pre */
-  'qwen/qwen3.8-max': {
-    name: 'Qwen: Qwen3.8 Max',
+  /** Qwen3.7-Plus is a cost-effective model in Alibaba\'s Qwen3.7 series. It supports text and image input with text output, b */
+  'qwen/qwen3.7-plus:batch': {
+    name: 'Qwen: Qwen3.7 Plus (batch)',
     provider: 'Qwen',
     description:
-      "Qwen3.8 Max is the flagship model in Alibaba's Qwen3.8 series, the general-availability successor to the Qwen3.8 Max Pre",
+      "Qwen3.7-Plus is a cost-effective model in Alibaba's Qwen3.7 series. It supports text and image input with text output, b",
+    contextLength: 262_144,
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 0.23, completionPerMToken: 0.92 },
+    modalities: ['text', 'image'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 2.4T A95B is an open-weight sparse mixture-of-experts model from Qwen and the open-weight variant of [Qwen3.8 Ma */
+  'qwen/qwen3.8-2.4t-a95b': {
+    name: 'Qwen: Qwen3.8 2.4T A95B',
+    provider: 'Qwen',
+    description:
+      'Qwen3.8 2.4T A95B is an open-weight sparse mixture-of-experts model from Qwen and the open-weight variant of [Qwen3.8 Ma',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 900_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 6 },
+    modalities: ['text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re */
+  'qwen/qwen3.8-27b': {
+    name: 'Qwen: Qwen3.8 27B',
+    provider: 'Qwen',
+    description:
+      'Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re',
+    contextLength: 1_024_000,
+    maxCompletionTokens: 235_929,
+    pricing: { promptPerMToken: 0.06, completionPerMToken: 1.96 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re */
+  'qwen/qwen3.8-27b:batch': {
+    name: 'Qwen: Qwen3.8 27B (batch)',
+    provider: 'Qwen',
+    description:
+      'Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re',
+    contextLength: 262_144,
+    maxCompletionTokens: 235_929,
+    pricing: { promptPerMToken: 0.16, completionPerMToken: 2 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re */
+  'qwen/qwen3.8-27b:tee': {
+    name: 'Qwen: Qwen3.8 27B (TEE)',
+    provider: 'Qwen',
+    description:
+      'Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re',
+    contextLength: 262_144,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.075, completionPerMToken: 1.56 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 Flash is a multimodal reasoning model from Alibaba. It is suited for coding assistance, agentic workflows, visua */
+  'qwen/qwen3.8-flash': {
+    name: 'Qwen: Qwen3.8 Flash',
+    provider: 'Qwen',
+    description:
+      'Qwen3.8 Flash is a multimodal reasoning model from Alibaba. It is suited for coding assistance, agentic workflows, visua',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 0.15, completionPerMToken: 0.47 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 Max 0902 is an updated snapshot of Qwen3.8 Max from Alibaba\'s Qwen team. It is a 2.4-trillion-parameter mixture- */
+  'qwen/qwen3.8-max-0902': {
+    name: 'Qwen: Qwen3.8 Max (0902)',
+    provider: 'Qwen',
+    description:
+      "Qwen3.8 Max 0902 is an updated snapshot of Qwen3.8 Max from Alibaba's Qwen team. It is a 2.4-trillion-parameter mixture-",
     contextLength: 1_000_000,
     maxCompletionTokens: 131_072,
     pricing: { promptPerMToken: 2, completionPerMToken: 6 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 Max 0902 is an updated snapshot of Qwen3.8 Max from Alibaba\'s Qwen team. It is a 2.4-trillion-parameter mixture- */
+  'qwen/qwen3.8-max-0902:batch': {
+    name: 'Qwen: Qwen3.8 Max (0902) (batch)',
+    provider: 'Qwen',
+    description:
+      "Qwen3.8 Max 0902 is an updated snapshot of Qwen3.8 Max from Alibaba's Qwen team. It is a 2.4-trillion-parameter mixture-",
+    contextLength: 262_144,
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 1.15, completionPerMToken: 3.45 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 Max Prime is a higher-throughput variant of Qwen3.8 Max from Alibaba\'s Qwen team, served as a separate SKU at a  */
+  'qwen/qwen3.8-max-prime': {
+    name: 'Qwen: Qwen3.8 Max Prime',
+    provider: 'Qwen',
+    description:
+      "Qwen3.8 Max Prime is a higher-throughput variant of Qwen3.8 Max from Alibaba's Qwen team, served as a separate SKU at a ",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 4, completionPerMToken: 12 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen3.8 Omni Flash is an omni-modal reasoning model from Alibaba, the first Qwen model built around agentic capabilities */
+  'qwen/qwen3.8-omni-flash': {
+    name: 'Qwen: Qwen3.8 Omni Flash',
+    provider: 'Qwen',
+    description:
+      'Qwen3.8 Omni Flash is an omni-modal reasoning model from Alibaba, the first Qwen model built around agentic capabilities',
+    contextLength: 1_000_000,
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 0.15, completionPerMToken: 0.47 },
+    modalities: ['text', 'image', 'audio', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen4-35B-A3B is an open-weight multimodal model from Alibaba\'s Qwen team, built on the same architecture as Qwen4 Max.  */
+  'qwen/qwen4-35b-a3b': {
+    name: 'Qwen: Qwen4 35B A3B',
+    provider: 'Qwen',
+    description:
+      "Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Qwen4 Max. ",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.02, completionPerMToken: 0.15 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen4-35B-A3B is an open-weight multimodal model from Alibaba\'s Qwen team, built on the same architecture as Qwen4 Max.  */
+  'qwen/qwen4-35b-a3b:batch': {
+    name: 'Qwen: Qwen4 35B A3B (batch)',
+    provider: 'Qwen',
+    description:
+      "Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Qwen4 Max. ",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 0.03, completionPerMToken: 0.18 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen4-35B-A3B is an open-weight multimodal model from Alibaba\'s Qwen team, built on the same architecture as Qwen4 Max.  */
+  'qwen/qwen4-35b-a3b:tee': {
+    name: 'Qwen: Qwen4 35B A3B (TEE)',
+    provider: 'Qwen',
+    description:
+      "Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Qwen4 Max. ",
+    contextLength: 1_048_576,
+    maxCompletionTokens: 235_929,
+    pricing: { promptPerMToken: 0.029, completionPerMToken: 0.175 },
+    modalities: ['text', 'image', 'video'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Qwen4 Max is the flagship model in Alibaba\'s Qwen4 series. It accepts text, image, and video input and returns text, wit */
+  'qwen/qwen4-max': {
+    name: 'Qwen: Qwen4 Max',
+    provider: 'Qwen',
+    description:
+      "Qwen4 Max is the flagship model in Alibaba's Qwen4 series. It accepts text, image, and video input and returns text, wit",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 131_072,
+    pricing: { promptPerMToken: 1.425, completionPerMToken: 4.275 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
