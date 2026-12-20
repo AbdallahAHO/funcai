@@ -38,7 +38,8 @@ export function ollama(config?: OllamaConfig): Provider<OllamaModelId> {
         });
       }
 
-      return instance.chat(modelId);
+      // ai-sdk-ollama otherwise retries on its own and returns a schema-shaped placeholder.
+      return instance.chat(modelId, { reliableObjectGeneration: false });
     },
   };
 }
