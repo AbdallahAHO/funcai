@@ -1,3 +1,4 @@
+export type { OpenRouterDecisionModelId } from './decision';
 export type { InputModality, ModelInfo, OpenRouterModelId } from './models';
 export {
   MULTIMODAL_AUDIO_MODELS,

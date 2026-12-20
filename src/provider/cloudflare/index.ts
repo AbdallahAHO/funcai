@@ -1,3 +1,4 @@
+export type { CloudflareDecisionModelId } from './decision';
 export type {
   CloudflareInputModality,
   CloudflareModelId,

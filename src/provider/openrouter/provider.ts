@@ -2,6 +2,8 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import type { LanguageModel } from 'ai';
 import { FuncaiError } from '@/core/errors';
 import type { Provider } from '@/core/types';
+import type { DecisionProvider } from '@/decide/types';
+import { type OpenRouterDecisionModelId, openRouterDecisionModel } from './decision';
 import type { OpenRouterModelId } from './models';
 
 type OpenRouterConfig = {
@@ -53,8 +55,21 @@ function readEnv(name: string): string | undefined {
  * });
  * ```
  */
-export function openrouter(config?: OpenRouterConfig): Provider<OpenRouterModelId> {
+export function openrouter(
+  config?: OpenRouterConfig,
+): Provider<OpenRouterModelId> & DecisionProvider<OpenRouterDecisionModelId> {
   let instance: ReturnType<typeof createOpenRouter> | null = null;
+
+  const requireApiKey = (): string => {
+    const apiKey = config?.apiKey ?? readEnv('OPENROUTER_API_KEY');
+    if (!apiKey) {
+      throw new FuncaiError(
+        'OPENROUTER_API_KEY is required. Pass it via openrouter({ apiKey }) or set the environment variable.',
+        { code: 'FUNCAI_MISSING_API_KEY' },
+      );
+    }
+    return apiKey;
+  };
 
   // Per-model settings applied to every .chat() call
   const modelSettings: Parameters<ReturnType<typeof createOpenRouter>['chat']>[1] = {};
@@ -83,15 +98,8 @@ export function openrouter(config?: OpenRouterConfig): Provider<OpenRouterModelI
         : {},
     model: ({ modelId }): LanguageModel => {
       if (!instance) {
-        const apiKey = config?.apiKey ?? readEnv('OPENROUTER_API_KEY');
-        if (!apiKey) {
-          throw new FuncaiError(
-            'OPENROUTER_API_KEY is required. Pass it via openrouter({ apiKey }) or set the environment variable.',
-            { code: 'FUNCAI_MISSING_API_KEY' },
-          );
-        }
         instance = createOpenRouter({
-          apiKey,
+          apiKey: requireApiKey(),
           ...(config?.headers && { headers: config.headers }),
           ...(config?.extraBody && { extraBody: config.extraBody }),
           ...(config?.fetch && { fetch: config.fetch }),
@@ -99,5 +107,11 @@ export function openrouter(config?: OpenRouterConfig): Provider<OpenRouterModelI
       }
       return instance.chat(modelId, modelSettings);
     },
+    decisionModel: ({ modelId }) =>
+      openRouterDecisionModel(modelId, {
+        apiKey: requireApiKey(),
+        ...(config?.headers && { headers: config.headers }),
+        ...(config?.fetch && { fetch: config.fetch }),
+      }),
   };
 }

@@ -8,6 +8,13 @@ import type {
 } from 'ai';
 import type { z } from 'zod';
 import type {
+  AiDecide,
+  DecideConfig,
+  DecisionAnswers,
+  DecisionProvider,
+  DecisionQuestions,
+} from '@/decide/types';
+import type {
   CacheControl,
   CacheMetadata,
   CachePolicy,
@@ -240,8 +247,13 @@ export type AiFn<TInput, TOutput> = {
 // Factory config
 // ---------------------------------------------------------------------------
 
-export type CreateAiFnConfig<P extends Provider> = {
+export type CreateAiFnConfig<
+  P extends Provider,
+  D extends DecisionProvider | undefined = undefined,
+> = {
   provider: P;
+  /** Serves `ai.decide` when the main provider has no decision models, or should not be used for them. */
+  decisionProvider?: D;
   trace?: TracePlugin;
   retries?: number;
   cache?: CacheProvider;
@@ -252,8 +264,15 @@ export type CreateAiFnConfig<P extends Provider> = {
 // Instance
 // ---------------------------------------------------------------------------
 
-export type AiFnInstance<TModelId extends string> = {
+export type AiFnInstance<TModelId extends string, TDecisionModelId extends string = string> = {
   definePrompt: (config: PromptInput<TModelId>) => PromptConfig;
+  decide: <
+    const TQuestions extends DecisionQuestions,
+    TInput = string,
+    TOutput = DecisionAnswers<TQuestions>,
+  >(
+    config: DecideConfig<TQuestions, TInput, TOutput, TDecisionModelId>,
+  ) => AiDecide<TInput, TOutput>;
   fn: <TSchema extends z.ZodType, TInput = string, TOutput = z.infer<TSchema>>(
     config: FnConfig<TSchema, TInput, TOutput, TModelId>,
   ) => AiFn<TInput, TOutput>;

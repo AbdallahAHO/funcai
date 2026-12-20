@@ -2,6 +2,8 @@ import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import type { LanguageModel } from 'ai';
 import { FuncaiError } from '@/core/errors';
 import type { Provider } from '@/core/types';
+import type { DecisionProvider } from '@/decide/types';
+import { type CloudflareDecisionModelId, clefDecisionModel } from './decision';
 import type { CloudflareModelId } from './models';
 
 export type CloudflareAiGatewayRetries = {
@@ -245,6 +247,26 @@ function readConfig(config?: CloudflareAiGatewayConfig) {
 }
 
 /** Builds the OpenAI-compatible Gateway client for the configured transport: a binding or HTTP. */
+/** Clef is served by the Workers AI REST API, which a Gateway binding cannot reach. */
+function readClefConfig(config?: CloudflareAiGatewayConfig) {
+  const resolved = readConfig(config);
+  if (resolved.kind === 'binding') {
+    throw new FuncaiError(
+      'Cloudflare decision models need account credentials. Pass cloudflareAiGateway({ accountId, apiKey }) for ai.decide; a Gateway binding only serves ai.fn.',
+      { code: 'FUNCAI_MISSING_API_KEY' },
+    );
+  }
+
+  const headers: Record<string, string> = resolved.apiKey
+    ? { authorization: `Bearer ${resolved.apiKey}` }
+    : {
+        'X-Auth-Email': resolved.email as string,
+        'X-Auth-Key': resolved.globalApiKey as string,
+      };
+
+  return { accountId: resolved.accountId, headers };
+}
+
 function createGatewayModel(
   config?: CloudflareAiGatewayConfig,
 ): (modelId: string) => LanguageModel {
@@ -315,7 +337,7 @@ export function toCloudflareGatewayModelId(modelId: string): string {
  */
 export function cloudflareAiGateway(
   config?: CloudflareAiGatewayConfig,
-): Provider<CloudflareModelId> {
+): Provider<CloudflareModelId> & DecisionProvider<CloudflareDecisionModelId> {
   let gatewayModel: ((modelId: string) => LanguageModel) | null = null;
 
   return {
@@ -324,5 +346,6 @@ export function cloudflareAiGateway(
       gatewayModel ??= createGatewayModel(config);
       return gatewayModel(toCloudflareGatewayModelId(modelId));
     },
+    decisionModel: ({ modelId }) => clefDecisionModel(modelId, readClefConfig(config)),
   };
 }
