@@ -24,7 +24,7 @@ Model IDs hardcoded in `src/cli/scaffold/` are type-checked against the OpenRout
 - `evals/suites/` is the source. Change a case there and run `pnpm evals sync`; an item edited in Langfuse is overwritten.
 - Langfuse score configs cannot be edited. A score whose meaning changes gets a new name in `SCORE_CONFIGS` (`evals/core/sync.ts`).
 - The Arabic OCR images are rendered from `documents.ts` by `render.ts`. Change the record, render, commit the image.
-- `evals/core/ai.ts` replaces the Langfuse plugin's `run`, because the plugin starts a trace per call and an eval call has to sit inside its experiment's trace.
+- Every funcai call in a run joins its experiment item's trace through the stock Langfuse plugin, so a break in that plugin shows up as traces without model calls.
 - Only the unit tests in `tests/unit/evals` run in the gate. No CI job calls a model for evals.
 
 ## Pull requests

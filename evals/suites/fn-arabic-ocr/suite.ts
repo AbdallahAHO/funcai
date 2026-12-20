@@ -52,12 +52,7 @@ export const arabicOcr = defineSuite<OcrInput, OcrLabel, OcrLabel>({
       schema: fieldsSchema,
       input: (document: OcrInput) => [
         { type: 'text' as const, text: 'Read this document:' },
-        // A file part states its media type; an image part given bytes is sent as a bare `image`.
-        {
-          type: 'file' as const,
-          data: new Uint8Array(readFixture(document.fixture)),
-          mediaType: 'image/png',
-        },
+        { type: 'image' as const, image: new Uint8Array(readFixture(document.fixture)) },
       ],
     });
 
