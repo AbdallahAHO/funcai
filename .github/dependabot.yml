@@ -52,6 +52,12 @@ updates:
       day: monday
       time: '10:15'
     open-pull-requests-limit: 3
+    ignore:
+      # TypeScript 7 breaks the tsup declaration build (#39).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # The examples link the root package, so their zod must match the root's.
+      - dependency-name: zod
     groups:
       examples:
         patterns:

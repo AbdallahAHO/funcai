@@ -15,7 +15,6 @@ jobs:
       !startsWith(github.event.workflow_run.head_commit.message, 'chore: release v')
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -161,15 +160,6 @@ jobs:
           labels: |
             maintenance
             release
-
-      - name: Dispatch release PR validation
-        if: steps.plan.outputs.skip != 'true' && env.ACT != 'true' && steps.create-pr.outputs.pull-request-number != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh workflow run CI \
-            --ref automation/release \
-            -f pr_title='chore: release ${{ steps.plan.outputs.tag }}'
 
       - name: Enable auto-merge for release PR
         if: steps.plan.outputs.skip != 'true' && env.ACT != 'true' && steps.create-pr.outputs.pull-request-number != ''
