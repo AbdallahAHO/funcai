@@ -18,6 +18,7 @@ type NodeSdkConstructor = new (config: {
   metricReaders?: [];
   logRecordProcessors?: [];
   serviceName?: string;
+  autoDetectResources?: boolean;
 }) => NodeSdkLike;
 
 type TelemetryHandle<TSpanProcessor extends SpanProcessorLike = SpanProcessorLike> = {
@@ -52,9 +53,14 @@ export function withGlobalIntegrations(own: Telemetry): Telemetry[] {
   return [own, ...kept];
 }
 
+/** Stands in for the default `unknown_service:<path to node>`, which carries a local path. */
+const DEFAULT_SERVICE_NAME = 'funcai';
+
 /**
  * Starts a Node OpenTelemetry SDK that exports traces through one span processor. Metrics and
  * logs stay off unless the app names an exporter in `OTEL_METRICS_EXPORTER` / `OTEL_LOGS_EXPORTER`.
+ * Host, user and command-line attributes stay off every span unless the app names the
+ * detectors it wants in `OTEL_NODE_RESOURCE_DETECTORS`.
  */
 export function startSpanProcessorTelemetry<TSpanProcessor extends SpanProcessorLike>(options: {
   spanProcessor: TSpanProcessor;
@@ -71,7 +77,8 @@ export function startSpanProcessorTelemetry<TSpanProcessor extends SpanProcessor
     // With neither option nor env var, NodeSDK starts OTLP exporters aimed at localhost:4318.
     ...(!process.env.OTEL_METRICS_EXPORTER && { metricReaders: [] }),
     ...(!process.env.OTEL_LOGS_EXPORTER && { logRecordProcessors: [] }),
-    ...(serviceName && { serviceName }),
+    autoDetectResources: Boolean(process.env.OTEL_NODE_RESOURCE_DETECTORS),
+    serviceName: serviceName ?? (process.env.OTEL_SERVICE_NAME || DEFAULT_SERVICE_NAME),
   });
 
   sdk.start();
