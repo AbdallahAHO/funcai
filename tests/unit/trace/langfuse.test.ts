@@ -1,6 +1,7 @@
 import { OpenTelemetry } from '@ai-sdk/otel';
 import { LangfuseSpanProcessor } from '@langfuse/otel';
 import { LangfuseVercelAiSdkIntegration } from '@langfuse/vercel-ai-sdk';
+import { trace } from '@opentelemetry/api';
 import type { NodeSDK } from '@opentelemetry/sdk-node';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
 import { registerTelemetry } from 'ai';
@@ -370,6 +371,103 @@ describe('langfuse trace plugin', () => {
       const spans = await exportedSpans();
 
       expect(spans.filter((span) => span.name === CHAT_SPAN)).toHaveLength(1);
+    });
+
+    describe('inside a trace the app already started', () => {
+      const APP_SPAN = 'handle-request';
+
+      const exportedInsideAppSpan = async (context: TraceContext) => {
+        const app = { traceId: '', spanId: '' };
+        await trace.getTracer('app').startActiveSpan(APP_SPAN, async (appSpan) => {
+          Object.assign(app, appSpan.spanContext());
+          await runTraced(langfuse(), context);
+          appSpan.end();
+        });
+        await spanProcessor.forceFlush();
+        return { app, spans: exporter.getFinishedSpans() };
+      };
+
+      it('joins that trace, under the active span', async () => {
+        const { app, spans } = await exportedInsideAppSpan({ ...baseContext, model: TEST_MODEL });
+
+        expect(new Set(spans.map((span) => span.spanContext().traceId))).toEqual(
+          new Set([app.traceId]),
+        );
+        expect(spanNamed(spans, CHAIN_SPAN).parentSpanContext?.spanId).toBe(app.spanId);
+      });
+
+      it('does not rename the trace it joined', async () => {
+        const { spans } = await exportedInsideAppSpan({ ...baseContext, model: TEST_MODEL });
+
+        for (const span of spans) expect(span.attributes).not.toHaveProperty('langfuse.trace.name');
+      });
+
+      it('reports the joined trace as the Langfuse trace id', async () => {
+        const { app, spans } = await exportedInsideAppSpan({ ...baseContext, model: TEST_MODEL });
+
+        expect(spanNamed(spans, CHAIN_SPAN).attributes).toMatchObject({
+          [`${OBSERVATION_METADATA}langfuseTraceId`]: JSON.stringify(app.traceId),
+          [`${OBSERVATION_METADATA}funcaiTraceId`]: JSON.stringify('trace-123'),
+        });
+      });
+
+      it('still starts the trace the caller asked for by id', async () => {
+        const { app, spans } = await exportedInsideAppSpan(liveContext);
+
+        expect(TRACE_ID).not.toBe(app.traceId);
+        expect(spanNamed(spans, CHAIN_SPAN).spanContext().traceId).toBe(TRACE_ID);
+      });
+    });
+
+    describe('a decision', () => {
+      const DECISION_SPAN = 'triage-ticket';
+      const decisionContext: TraceContext = {
+        ...liveContext,
+        feature: DECISION_SPAN,
+        model: 'typesafe/jev-1.16',
+        kind: 'decision',
+        input: { state: 'Checkout is down', questions: { urgent: { type: 'boolean' } } },
+      };
+
+      const decide = async () => ({
+        output: { urgent: { type: 'boolean', probability: 0.9 } },
+        usage: { inputTokens: 42, outputTokens: 0 },
+        providerMetadata: {},
+        cost: 0.000015,
+      });
+
+      const exportedDecision = async (plugin = langfuse()) => {
+        await plugin.run?.(decisionContext, decide);
+        await spanProcessor.forceFlush();
+        return spanNamed(exporter.getFinishedSpans(), DECISION_SPAN);
+      };
+
+      it('is recorded as a generation with its model, input, output, tokens and cost', async () => {
+        const { attributes } = await exportedDecision();
+
+        expect(attributes).toMatchObject({
+          'langfuse.observation.type': 'generation',
+          'langfuse.observation.model.name': 'typesafe/jev-1.16',
+          'langfuse.observation.input': JSON.stringify(decisionContext.input),
+          'langfuse.observation.output': '{"urgent":{"type":"boolean","probability":0.9}}',
+        });
+        expect(JSON.parse(String(attributes['langfuse.observation.usage_details']))).toEqual({
+          input: 42,
+          output: 0,
+        });
+        expect(JSON.parse(String(attributes['langfuse.observation.cost_details']))).toEqual({
+          total: 0.000015,
+        });
+      });
+
+      it('leaves its input and output off when recording is disabled', async () => {
+        const { attributes } = await exportedDecision(
+          langfuse({ recordInputs: false, recordOutputs: false }),
+        );
+
+        expect(attributes).not.toHaveProperty('langfuse.observation.input');
+        expect(attributes).not.toHaveProperty('langfuse.observation.output');
+      });
     });
 
     it('keeps concurrent calls in separate traces', async () => {

@@ -10,6 +10,7 @@ import type {
   DecisionDetailedResult,
   DecisionProvider,
   DecisionQuestions,
+  DecisionState,
 } from './types';
 
 type DecideContext = {
@@ -47,6 +48,14 @@ function readConfidence(metadata: ProviderMetadata | undefined): Record<string, 
 function readCost(metadata: ProviderMetadata | undefined): number | undefined {
   const usage = metadata?.openrouter?.usage;
   return isRecord(usage) && typeof usage.cost === 'number' ? usage.cost : undefined;
+}
+
+/** The state as a trace can hold it: an embedded file is reduced to its media type. */
+function withoutFileData(state: DecisionState): unknown {
+  if (!Array.isArray(state)) return state;
+  return state.map((part) =>
+    part.type === 'file' ? { type: 'file', mediaType: part.mediaType } : part,
+  );
 }
 
 /**
@@ -125,6 +134,7 @@ export function createDecide<
     const start = nowMs();
     const decideWithSdk = requireSdkDecide();
     const state = config.state(input);
+    const tracedInput = { state: withoutFileData(state), questions: config.questions };
 
     const {
       result,
@@ -139,6 +149,8 @@ export function createDecide<
           userId: options?.userId,
           sessionId: options?.sessionId,
           properties: options?.properties,
+          kind: 'decision' as const,
+          input: tracedInput,
         };
 
         const operation = async () => {
@@ -158,6 +170,7 @@ export function createDecide<
               outputTokens: decided.usage.outputTokens ?? 0,
             },
             providerMetadata: decided.providerMetadata,
+            cost: readCost(decided.providerMetadata),
           };
         };
 

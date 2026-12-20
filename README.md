@@ -1039,9 +1039,13 @@ Call `startLangfuseTelemetry()` once at startup and pass `trace: langfuse()` to 
 
 Each call writes one `CHAIN` observation named after the function id, with an `AGENT`, a `SPAN` and one `GENERATION` (`chat <model>`) under it. Token usage and Langfuse cost are on the generation. Provider-reported cost is on the chain as `funcaiCostUsd`. When the funcai `traceId` is already a valid 32-character OpenTelemetry trace id, Langfuse uses it as the trace id; otherwise the plugin derives one and keeps the original in `funcaiTraceId`.
 
+An `ai.decide` call writes one `GENERATION` named after its id, with the model, the state and questions as input, the answers as output, and token usage and cost. An image in the state is recorded by its media type only.
+
+A call made inside an active OpenTelemetry span joins that span's trace and sits under it, so a request handler that calls three functions shows them in one trace. Pass a 32-character `traceId` to start a separate trace instead.
+
 Langfuse limits trace-level metadata to 200 characters per value, so longer values are cut and end in `...`. Each observation keeps the full value.
 
-`startLangfuseTelemetry()` exports traces only. Set `OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` to turn the OpenTelemetry metric or log exporter on.
+`startLangfuseTelemetry()` exports traces only. Set `OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` to turn the OpenTelemetry metric or log exporter on. It sends no host name, user name or command line with the spans; name the detectors you want in `OTEL_NODE_RESOURCE_DETECTORS` (for example `host,process`) to add them. The service name is `funcai` unless you pass `serviceName` or set `OTEL_SERVICE_NAME`.
 
 For OpenRouter models, run `pnpm langfuse:setup` with the three `LANGFUSE_*` variables set to install the model pricing rules the live E2E suite relies on. The script is idempotent and skips when credentials are absent.
 
