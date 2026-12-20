@@ -580,9 +580,9 @@ const inspectScan = ai.decide({
 | `openrouter()` | `typesafe/jev-1.14` | Yes | Yes |
 | `openrouter()` | `google/gemini-decision-2` | Yes | No |
 | `cloudflareAiGateway()` | `@cf/cloudflare/clef`, `clef-2`, `clef-flash`, `clef-omni` | Yes | No |
-| `typesafe()` | `jev-latest`, `jev-1.16.0`, `jev-1.14.0` | PNG and JPEG | Yes |
+| `typesafe()` | `jev-latest`, `jev-preview`, `jev-1.16.0`, `jev-1.14.0`, `jev-1.13.0` | PNG and JPEG | Yes |
 
-A question type the model cannot answer fails before any request is sent, so a `fallback` model can pick it up. Clef runs on the Workers AI REST API and needs `accountId` plus an API token; a Gateway binding serves `ai.fn` only.
+A question type the model cannot answer fails before any request is sent, so a `fallback` model can pick it up. Clef runs on the Workers AI REST API and needs `accountId` plus an API token, or email and Global API Key; a Gateway binding serves `ai.fn` only.
 
 TypeSafe serves decision models only, so pass it next to the provider your functions use:
 
@@ -1387,14 +1387,14 @@ const result = await classifySentiment.detailed("The customer service was incred
 | `funcai/providers/typesafe` | `typesafe`, `TypeSafeDecisionModelId` |
 | `funcai/providers/lmstudio` | `lmstudio` |
 | `funcai/providers/ollama` | `ollama` |
-| `funcai/trace/posthog` | `posthog` |
+| `funcai/trace/posthog` | `posthog`, `startPostHogTelemetry`, `createPostHogSpanProcessor` |
 | `funcai/trace/langfuse` | `langfuse`, `createLangfuseSpanProcessor`, `startLangfuseTelemetry` |
 | `funcai/test` | `track`, `unmockAll`, `isMocked`, `validateExamples` |
 
 ## Requirements
 
 - Node.js >= 22
-- `ai` >= 7.1.15 and `zod` >= 3.25.76 (peer dependencies)
+- `ai` 7.1.15 or later in the 7.x line, and `zod` >= 3.25.76 (peer dependencies)
 - The SDK of the provider you use (optional peers, see [Providers](#providers))
 - The packages of the trace plugin you use (optional peers, see [Tracing](#tracing))
 - ESM only. `require("funcai")` works on Node.js 22.12 and later
