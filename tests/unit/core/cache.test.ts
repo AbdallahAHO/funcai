@@ -16,7 +16,7 @@ const keyInput = {
   featureId: 'classify-ticket',
   providerId: 'openrouter',
   primaryModel: 'anthropic/claude-sonnet-4.5',
-  fallback: ['google/gemini-2.5-flash'],
+  fallback: ['google/gemini-3.5-flash'],
   systemPrompt: 'Classify support tickets.',
   messages: [{ role: 'user', content: 'Previous context' }],
   userContent: 'The app will not load.',

@@ -280,11 +280,11 @@ describe('indexTemplate', () => {
     const result = indexTemplate(
       customOpts({
         recipe: 'fallback-chain',
-        fallback: ['anthropic/claude-haiku-4.5', 'google/gemini-2.5-flash'],
+        fallback: ['anthropic/claude-haiku-4.5', 'google/gemini-3.5-flash'],
       }),
     );
 
-    expect(result).toContain('fallback: ["anthropic/claude-haiku-4.5","google/gemini-2.5-flash"]');
+    expect(result).toContain('fallback: ["anthropic/claude-haiku-4.5","google/gemini-3.5-flash"]');
   });
 
   it('uses content builders for image recipes', () => {
@@ -465,9 +465,9 @@ describe('parseScaffoldFlags', () => {
   });
 
   it('parses --model flag', () => {
-    const flags = parseScaffoldFlags(['--model', 'google/gemini-2.5-flash']);
+    const flags = parseScaffoldFlags(['--model', 'google/gemini-3.5-flash']);
 
-    expect(flags.modelId).toBe('google/gemini-2.5-flash');
+    expect(flags.modelId).toBe('google/gemini-3.5-flash');
   });
 
   it('parses --provider flag', () => {
@@ -492,11 +492,11 @@ describe('parseScaffoldFlags', () => {
     const flags = parseScaffoldFlags([
       '--cache',
       '--fallback',
-      'anthropic/claude-haiku-4.5,google/gemini-2.5-flash',
+      'anthropic/claude-haiku-4.5,google/gemini-3.5-flash',
     ]);
 
     expect(flags.cache).toBe(true);
-    expect(flags.fallback).toEqual(['anthropic/claude-haiku-4.5', 'google/gemini-2.5-flash']);
+    expect(flags.fallback).toEqual(['anthropic/claude-haiku-4.5', 'google/gemini-3.5-flash']);
   });
 
   it('parses -y flag as skipPrompts', () => {

@@ -22,7 +22,7 @@ jobs:
         with:
           run_install: false
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -54,7 +54,7 @@ jobs:
           run_install: false
 
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
@@ -90,3 +90,40 @@ jobs:
           LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
           LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
         run: pnpm test:e2e
+
+  validate-main-after-automation-merge:
+    # Merges made with GITHUB_TOKEN do not start a push run, so Release never sees them.
+    name: Validate main after automation merge
+    needs: [commitlint, validate]
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'automation/')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Wait for the automation PR to merge
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_BRANCH: ${{ github.ref_name }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 30); do
+            state=$(gh pr list --head "$PR_BRANCH" --state merged --json headRefOid \
+              --jq "map(select(.headRefOid == \"$HEAD_SHA\")) | length")
+            if [ "$state" = "1" ]; then
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Attempt $attempt: $PR_BRANCH is not merged yet."
+            sleep 10
+          done
+          echo "::notice::$PR_BRANCH did not merge within 5 minutes; main was not validated."
+
+      - name: Dispatch CI on main
+        if: steps.merge.outputs.merged == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run CI --ref main

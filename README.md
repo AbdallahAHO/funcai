@@ -73,7 +73,7 @@ Return `ContentPart[]` from `input` to send images, files, or audio alongside te
 
 ```typescript
 const analyzeProductImage = ai.fn({
-  model: "google/gemini-2.5-flash",
+  model: "google/gemini-3.5-flash",
   system: "Analyze product images. Identify the product type, condition, and key visual features.",
   schema: z.object({
     productType: z.string(),
@@ -101,7 +101,7 @@ await analyzeProductImage({ url: "https://example.com/products/42/photo.jpg", pr
 
 ```typescript
 const extractInvoice = ai.fn({
-  model: "google/gemini-2.5-flash",
+  model: "google/gemini-3.5-flash",
   system: "Extract structured data from invoice PDFs.",
   schema: z.object({
     vendor: z.string(),
@@ -135,7 +135,7 @@ await extractInvoice("https://example.com/invoices/INV-2025-001.pdf");
 
 ```typescript
 const analyzeCallRecording = ai.fn({
-  model: "google/gemini-2.5-flash",
+  model: "google/gemini-3.5-flash",
   system: "Transcribe and analyze customer support call recordings. Extract sentiment, key issues, and resolution status.",
   schema: z.object({
     transcript: z.string(),
@@ -209,7 +209,7 @@ Add optional `reasoning` to examples to teach the model *why* — not just *what
 
 ```typescript
 const parseSearch = ai.fn({
-  model: "google/gemini-2.5-flash",
+  model: "google/gemini-3.5-flash",
   system: "Extract structured search filters from natural language product queries.",
   schema: searchFiltersSchema,
   input: (query: string) => query,
@@ -273,7 +273,7 @@ const generateDescription = ai.fn({
   input: (product: { name: string; details: string }) =>
     `${product.name}\n\n${product.details}`,
   retries: 2,
-  fallback: ["openai/gpt-4o", "google/gemini-2.5-pro"],
+  fallback: ["openai/gpt-4o", "google/gemini-3.1-pro-preview"],
   // Claude fails → try gpt-4o (with retries) → try gemini (with retries) → AiFnError
 });
 ```
@@ -935,7 +935,7 @@ id: "classify-ticket"
 ```typescript
 model: "anthropic/claude-sonnet-4"
 model: "google/gemini-3.1-flash-lite-preview"          // cheaper, faster
-model: "google/gemini-2.5-flash"     // vision + PDF support
+model: "google/gemini-3.5-flash"     // vision + PDF support
 ```
 
 #### `system` *(required\*)* — System prompt
@@ -1134,7 +1134,7 @@ retries: 0    // no retries, fail immediately
 Tried in order after the primary model exhausts all retries.
 
 ```typescript
-fallback: ["openai/gpt-4o", "google/gemini-2.5-pro"]
+fallback: ["openai/gpt-4o", "google/gemini-3.1-pro-preview"]
 // Primary fails → try gpt-4o (with retries) → try gemini (with retries) → AiFnError
 ```
 
