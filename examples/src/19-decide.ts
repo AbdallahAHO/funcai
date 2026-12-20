@@ -16,7 +16,7 @@ type Ticket = { subject: string; body: string; plan: 'free' | 'pro' | 'enterpris
 
 const triage = ai.decide({
   id: 'triage-ticket',
-  model: 'typesafe/jev-1.14',
+  model: 'typesafe/jev-1.16',
   fallback: ['google/gemini-decision-2'],
   questions: {
     urgent: { type: 'boolean', instructions: 'Is the customer blocked right now?' },

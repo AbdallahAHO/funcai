@@ -5,7 +5,7 @@ import { createAiFn } from '@/core/factory';
 import { openrouter } from '@/provider/openrouter';
 import { type LangfuseTelemetryHandle, langfuse, startLangfuseTelemetry } from '@/trace/langfuse';
 
-const TEST_MODEL = 'google/gemini-3.1-flash-lite-preview';
+const TEST_MODEL = 'google/gemini-3.1-flash-lite';
 const FEATURE_ID = 'e2e-langfuse-standard-object';
 const LANGFUSE_BASE_URL = process.env.LANGFUSE_BASE_URL ?? 'https://cloud.langfuse.com';
 
@@ -361,7 +361,7 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
         total: detailed.usage.inputTokens + detailed.usage.outputTokens,
       }),
     );
-    expect(generation?.model).toContain('google/gemini-3.1-flash-lite-preview');
+    expect(generation?.model).toContain('google/gemini-3.1-flash-lite');
     expect(generation?.costDetails).toEqual(
       expect.objectContaining({
         input: expect.any(Number),

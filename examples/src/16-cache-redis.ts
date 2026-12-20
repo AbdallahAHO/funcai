@@ -68,7 +68,7 @@ const ai = createAiFn({
 
 const summarize = ai.fn({
   id: 'summarize-release-notes',
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system:
     'Summarize release notes into a single sentence and a list of breaking changes. Stay terse.',
   schema: z.object({

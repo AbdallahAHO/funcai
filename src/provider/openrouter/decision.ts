@@ -11,7 +11,7 @@ import type { DecisionModel } from '@/decide/types';
 
 /** Decision models served by OpenRouter's `/systemone` endpoint. They are not in its `/models` catalog. */
 export type OpenRouterDecisionModelId =
-  'typesafe/jev-1.14' | 'google/gemini-decision-2' | (string & {});
+  'typesafe/jev-1.16' | 'typesafe/jev-1.14' | 'google/gemini-decision-2' | (string & {});
 
 type OpenRouterDecisionConfig = {
   apiKey: string;

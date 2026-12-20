@@ -13,11 +13,10 @@ import {
 const KEBAB_CASE_REGEX = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 const POPULAR_MODELS = [
-  'google/gemini-3.1-flash-lite-preview',
+  'google/gemini-3.1-flash-lite',
   'anthropic/claude-sonnet-4.6',
   'google/gemini-3.5-flash',
   'deepseek/deepseek-v3.2',
-  'google/gemini-3.1-flash-lite-preview',
 ] as const;
 
 const MODEL_CHOICES = [

@@ -14,7 +14,7 @@ describe('model catalog CLI helpers', () => {
   });
 
   it('finds known structured-output models', () => {
-    const model = findCatalogModel('google/gemini-3.1-flash-lite-preview', 'openrouter');
+    const model = findCatalogModel('google/gemini-3.1-flash-lite', 'openrouter');
 
     expect(model?.structuredOutput).toBe(true);
     expect(model?.provider).toBe('openrouter');

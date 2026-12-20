@@ -24,7 +24,7 @@ type Ticket = { subject: string; body: string };
 
 const pickTeam = ai.decide({
   id: 'pick-team',
-  model: 'typesafe/jev-1.14',
+  model: 'typesafe/jev-1.16',
   questions: {
     team: {
       type: 'choice',
@@ -40,7 +40,7 @@ const replySchema = z.object({ reply: z.string(), nextStep: z.string() });
 const draftFor = (team: string, policy: string) =>
   ai.fn({
     id: `draft-${team}-reply`,
-    model: 'google/gemini-3.1-flash-lite-preview',
+    model: 'google/gemini-3.1-flash-lite',
     system: `You answer ${team} support tickets. ${policy} Reply in three sentences at most.`,
     schema: replySchema,
     input: (ticket: Ticket) => `${ticket.subject}\n\n${ticket.body}`,
@@ -68,7 +68,7 @@ console.log(`Routed to ${team}:`, draft);
 
 const judgeSummary = ai.decide({
   id: 'judge-summary',
-  model: 'typesafe/jev-1.14',
+  model: 'typesafe/jev-1.16',
   questions: {
     faithful: {
       type: 'boolean',
@@ -80,7 +80,7 @@ const judgeSummary = ai.decide({
 
 const summarize = ai.fn({
   id: 'summarize-ticket',
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   fallback: ['google/gemini-3.5-flash'],
   system: 'Summarize the support ticket in one sentence for the on-call engineer.',
   schema: z.object({ summary: z.string() }),

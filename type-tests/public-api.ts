@@ -45,7 +45,7 @@ const langfuseTelemetry = startLangfuseTelemetry({ exportMode: 'immediate' });
 
 const prompt = ai.definePrompt({
   id: 'classify-message',
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system: 'Classify the message.',
 });
 
@@ -62,7 +62,7 @@ const detailedPromise: Promise<DetailedResult<{ label: string; confidence: numbe
   classify.detailed('hello');
 
 const multimodal = ai.fn({
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system: 'Classify multimodal input.',
   schema,
   input: () => parts,
@@ -89,7 +89,7 @@ cloudflare.definePrompt({
 });
 
 const checked = ai.fn({
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system: 'Classify the message.',
   schema,
   timeout: 30_000,
@@ -100,7 +100,7 @@ const cancellable = checked('hello', { abortSignal: new AbortController().signal
 
 const triage = ai.decide({
   id: 'triage',
-  model: 'typesafe/jev-1.14',
+  model: 'typesafe/jev-1.16',
   fallback: ['google/gemini-decision-2'],
   questions: {
     urgent: { type: 'boolean', instructions: 'Is this urgent?' },
@@ -123,7 +123,7 @@ const edgePromise: Promise<number> = triage({ body: 'x' }).then(
 );
 
 const routed = ai.decide({
-  model: 'typesafe/jev-1.14',
+  model: 'typesafe/jev-1.16',
   questions: { urgent: { type: 'boolean', instructions: 'Is this urgent?' } },
   state: (body: string) => body,
   transform: (answers) => (answers.urgent.probability >= 0.8 ? 'page' : 'queue'),

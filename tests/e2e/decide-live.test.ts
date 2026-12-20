@@ -35,7 +35,7 @@ const triageQuestions = {
 describe.skipIf(!process.env.OPENROUTER_API_KEY)('Decisions E2E: OpenRouter', () => {
   const ai = createAiFn({ provider: openrouter(), retries: 1 });
 
-  it.each(['typesafe/jev-1.14', 'google/gemini-decision-2'] as const)(
+  it.each(['typesafe/jev-1.16', 'google/gemini-decision-2'] as const)(
     '%s answers boolean, choice and score questions',
     async (model) => {
       const triage = ai.decide({
@@ -59,7 +59,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('Decisions E2E: OpenRouter', ()
   it('locates a shape in an image with a box question', async () => {
     const locate = ai.decide({
       id: 'e2e-decide-box',
-      model: 'typesafe/jev-1.14',
+      model: 'typesafe/jev-1.16',
       questions: {
         visible: { type: 'boolean', instructions: 'Is there a black rectangle in the image?' },
         where: { type: 'box', instructions: 'Where is the black rectangle?' },
@@ -81,14 +81,14 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('Decisions E2E: OpenRouter', ()
   it('falls back to a model that answers box questions', async () => {
     const locate = ai.decide({
       model: 'google/gemini-decision-2',
-      fallback: ['typesafe/jev-1.14'],
+      fallback: ['typesafe/jev-1.16'],
       questions: { where: { type: 'box', instructions: 'Where is the black rectangle?' } },
       state: (image: Uint8Array) => [text('Inspect the image.'), file(image, 'image/png')],
     });
 
     const detailed = await locate.detailed(RECTANGLE_PNG);
 
-    expect(detailed.model).toBe('typesafe/jev-1.14');
+    expect(detailed.model).toBe('typesafe/jev-1.16');
     expect(detailed.output.where.box.right).toBeGreaterThan(detailed.output.where.box.left);
   });
 });

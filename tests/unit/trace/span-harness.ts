@@ -5,7 +5,7 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { z } from 'zod';
 import type { TraceContext, TracePlugin } from '@/core/types';
 
-export const TEST_MODEL = 'google/gemini-3.1-flash-lite-preview';
+export const TEST_MODEL = 'google/gemini-3.1-flash-lite';
 
 export const OPENROUTER_COST_USD = 0.00012;
 export const OPENROUTER_UPSTREAM_COST_USD = 0.0001;

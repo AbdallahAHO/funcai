@@ -89,7 +89,7 @@ const example: Example<Output> = {
 
 const prompt = definePrompt({
   id: 'compat',
-  model: 'google/gemini-3.1-flash-lite-preview',
+  model: 'google/gemini-3.1-flash-lite',
   system: 'Return a label.',
 });
 
@@ -136,7 +136,7 @@ void result;
         'node_modules/funcai/dist/bin/funcai.js',
         'models',
         'validate',
-        'google/gemini-3.1-flash-lite-preview',
+        'google/gemini-3.1-flash-lite',
         '--provider',
         'openrouter',
       ],
