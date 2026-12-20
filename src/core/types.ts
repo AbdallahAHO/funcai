@@ -219,6 +219,9 @@ export type FnConfig<
   // Opt-in result caching
   cache?: FnCacheConfig;
 
+  /** Judges an output before it is returned; `false` rejects it and counts as a failed attempt. */
+  check?: (output: z.infer<TSchema>, input: TInput) => boolean | Promise<boolean>;
+
   // Post-processing
   transform?: (output: z.infer<TSchema>, input: TInput) => TOutput | Promise<TOutput>;
 };

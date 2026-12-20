@@ -25,7 +25,7 @@ export function isRetryable(error: unknown): boolean {
 
   const status = resolveStatusCode(error);
   if (status !== undefined) return isRetryableStatus(status);
-  if (error.name === 'TimeoutError') return true;
+  if (error.name === 'TimeoutError' || error.name === 'OutputRejectedError') return true;
 
   return /fetch failed|econnrefused|rate.?limit|too many requests|timeout|5\d{2}/i.test(
     error.message,

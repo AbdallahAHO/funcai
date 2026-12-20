@@ -25,6 +25,8 @@ export const FUNCAI_ERROR_HINTS = {
     'Check that the provider API key is valid and allowed to use this model.',
   FUNCAI_INVALID_CONTENT:
     'Fix the content part named in the message, for example by passing its media type explicitly.',
+  FUNCAI_OUTPUT_REJECTED:
+    'The check function rejected every output. Loosen the check, sharpen the prompt, or add a fallback model.',
 } as const;
 
 export type FuncaiErrorCode = keyof typeof FUNCAI_ERROR_HINTS;
@@ -85,7 +87,18 @@ export function isRetryableStatus(status: number): boolean {
   return status === 408 || status === 409 || status === 429 || status >= 500;
 }
 
+/** Thrown inside the retry loop when `check` rejects an output, so another attempt is made. */
+export class OutputRejectedError extends Error {
+  override readonly name = 'OutputRejectedError';
+
+  constructor(feature: string) {
+    super(`ai.fn "${feature}": check rejected the output`);
+  }
+}
+
 function classifyOutputFailure(error: Error): FuncaiErrorCode | undefined {
+  if (isNamed(error, 'OutputRejectedError')) return 'FUNCAI_OUTPUT_REJECTED';
+
   const missedOutput = isNamed(error, 'AI_NoOutputGeneratedError');
   if (!missedOutput && !isNamed(error, 'AI_NoObjectGeneratedError')) return undefined;
 

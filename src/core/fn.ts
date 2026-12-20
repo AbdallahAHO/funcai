@@ -7,6 +7,7 @@ import {
   resolveCacheConfig,
   toCachedDetailedResult,
 } from './cache';
+import { OutputRejectedError } from './errors';
 import { execute } from './execute';
 import { withRetry } from './retry';
 import type {
@@ -202,8 +203,8 @@ export function createFn<
         }
 
         const traceGenerateOptions = context.trace?.generateOptions?.(traceContext) ?? {};
-        const operation = () =>
-          execute({
+        const operation = async () => {
+          const executed = await execute({
             model,
             systemPrompt,
             userContent: userContent as string | ContentPart[],
@@ -216,6 +217,12 @@ export function createFn<
             ...generateOptions,
             ...traceGenerateOptions,
           });
+
+          if (config.check && !(await config.check(executed.output, input))) {
+            throw new OutputRejectedError(featureId);
+          }
+          return executed;
+        };
 
         if (context.trace?.run) {
           return context.trace.run(traceContext, operation);
