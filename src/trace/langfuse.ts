@@ -1,11 +1,11 @@
 import { createRequire } from 'node:module';
-import type { TelemetrySettings } from 'ai';
+import type { Telemetry } from 'ai';
 import type { TraceContext, TracePlugin } from '@/core/types';
 
 const require = createRequire(import.meta.url);
 
-type TelemetryMetadata = NonNullable<TelemetrySettings['metadata']>;
-type TelemetryMetadataValue = TelemetryMetadata[string];
+type TelemetryMetadataValue = string | number | boolean | Array<string | number | boolean>;
+type TelemetryMetadata = Record<string, TelemetryMetadataValue>;
 
 type LangfuseTraceConfig = {
   /**
@@ -66,7 +66,7 @@ type LangfuseObservationLike = {
 };
 
 const INSTALL_HINT =
-  'Langfuse trace integration requires "@langfuse/tracing", "@langfuse/otel", and "@opentelemetry/sdk-node". Install them: pnpm add @langfuse/tracing @langfuse/otel @opentelemetry/sdk-node';
+  'Langfuse trace integration requires "@langfuse/tracing", "@langfuse/otel", "@langfuse/vercel-ai-sdk", and "@opentelemetry/sdk-node". Install them: pnpm add @langfuse/tracing @langfuse/otel @langfuse/vercel-ai-sdk @opentelemetry/sdk-node';
 
 const LANGFUSE_TRACE_ID_PATTERN = /^[a-f0-9]{32}$/;
 
@@ -242,6 +242,20 @@ function requireLangfuseTracing(): {
   }
 }
 
+function requireLangfuseAiSdkIntegration(): {
+  LangfuseVercelAiSdkIntegration: new () => Telemetry;
+} {
+  try {
+    return require('@langfuse/vercel-ai-sdk');
+  } catch {
+    throw new Error(INSTALL_HINT);
+  }
+}
+
+function includeEveryKey(metadata: TelemetryMetadata): Record<string, true> {
+  return Object.fromEntries(Object.keys(metadata).map((key) => [key, true as const]));
+}
+
 function requireLangfuseOtel(): {
   LangfuseSpanProcessor: new (config?: LangfuseTelemetryConfig) => LangfuseSpanProcessorLike;
 } {
@@ -268,9 +282,9 @@ function requireNodeSdk(): {
 /**
  * Langfuse trace plugin for AI SDK telemetry.
  *
- * Enables per-call AI SDK telemetry and propagates Langfuse metadata before the
- * model call so user, session, tags, and custom properties attach to generated
- * spans. The plugin creates a parent Langfuse chain for the full funcai call
+ * Attaches Langfuse's AI SDK integration to each call and propagates Langfuse
+ * metadata before the model call so user, session, tags, and custom properties
+ * attach to generated spans. The plugin creates a parent Langfuse chain for the full funcai call
  * and lets AI SDK spans capture the model request underneath it.
  *
  * @example
@@ -282,20 +296,28 @@ function requireNodeSdk(): {
  * ```
  */
 export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
+  let integration: Telemetry | undefined;
+
   return {
-    generateOptions: (context) => ({
-      experimental_telemetry: {
-        isEnabled: true,
-        functionId: context.feature,
-        ...(config.recordInputs !== undefined && { recordInputs: config.recordInputs }),
-        ...(config.recordOutputs !== undefined && { recordOutputs: config.recordOutputs }),
-        metadata: buildMetadata(
-          context,
-          config,
-          isLangfuseTraceId(context.traceId) ? context.traceId : undefined,
-        ),
-      },
-    }),
+    generateOptions: (context) => {
+      integration ??= new (requireLangfuseAiSdkIntegration().LangfuseVercelAiSdkIntegration)();
+      const metadata = buildMetadata(
+        context,
+        config,
+        isLangfuseTraceId(context.traceId) ? context.traceId : undefined,
+      );
+
+      return {
+        runtimeContext: metadata,
+        telemetry: {
+          functionId: context.feature,
+          ...(config.recordInputs !== undefined && { recordInputs: config.recordInputs }),
+          ...(config.recordOutputs !== undefined && { recordOutputs: config.recordOutputs }),
+          includeRuntimeContext: includeEveryKey(metadata),
+          integrations: [integration],
+        },
+      };
+    },
     run: async (context, operation) => {
       const { createTraceId, propagateAttributes, startActiveObservation } =
         requireLangfuseTracing();

@@ -1,4 +1,4 @@
-import type { LanguageModel, ProviderMetadata, TelemetrySettings } from 'ai';
+import type { LanguageModel, ProviderMetadata, TelemetryOptions } from 'ai';
 import type { z } from 'zod';
 import type {
   CacheControl,
@@ -38,7 +38,9 @@ export type TraceContext = {
 };
 
 export type TraceGenerateOptions = {
-  experimental_telemetry?: TelemetrySettings;
+  telemetry?: TelemetryOptions;
+  /** Values exposed to telemetry integrations; include keys via `telemetry.includeRuntimeContext`. */
+  runtimeContext?: Record<string, unknown>;
 };
 
 export type TracePlugin = {

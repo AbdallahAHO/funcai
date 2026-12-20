@@ -62,7 +62,7 @@ export function classifyProviderError(error: Error): FuncaiErrorCode {
     return 'FUNCAI_PROVIDER_UNAVAILABLE';
   }
 
-  if (/schema|zod|validation|no object generated|invalid json|parse/.test(message)) {
+  if (/schema|zod|validation|no (?:object|output) generated|invalid json|parse/.test(message)) {
     return 'FUNCAI_SCHEMA_VALIDATION_FAILED';
   }
 

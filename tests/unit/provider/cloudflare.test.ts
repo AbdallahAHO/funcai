@@ -231,8 +231,8 @@ describe('cloudflareAiGateway', () => {
     );
     expect(calls[0]?.headers.get('authorization')).toBe('Bearer env-token');
     expect(calls[0]?.headers.get('cf-aig-authorization')).toBe('Bearer env-token');
-    expect(calls[0]?.headers.get('cf-skip-cache')).toBe('true');
-    expect(calls[0]?.headers.get('cf-cache-ttl')).toBe('3600');
+    expect(calls[0]?.headers.get('cf-aig-skip-cache')).toBe('true');
+    expect(calls[0]?.headers.get('cf-aig-cache-ttl')).toBe('3600');
     expect(calls[0]?.headers.get('cf-aig-metadata')).toBe('{"feature":"unit-test"}');
     expect(calls[0]?.headers.get('cf-aig-request-timeout')).toBe('5000');
     expect(calls[0]?.headers.get('cf-aig-max-attempts')).toBe('3');

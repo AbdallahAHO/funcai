@@ -212,7 +212,7 @@ export function cloudflareAiGateway(
 ): Provider<CloudflareModelId> {
   let gateway: ReturnType<typeof createAiGateway> | null = null;
   let unified: ReturnType<typeof createUnified> | null = null;
-  let compatible: ReturnType<typeof createOpenAICompatible> | null = null;
+  let compatible: ((modelId: string) => LanguageModel) | null = null;
 
   return {
     id: 'cloudflare-ai-gateway',
@@ -241,8 +241,8 @@ export function cloudflareAiGateway(
             fetch: cloudflareGatewayFetch,
             ...(config?.queryParams && { queryParams: config.queryParams }),
           });
-          compatible = apiProvider;
-          return apiProvider(toCloudflareGatewayModelId(modelId)) as LanguageModel;
+          compatible = (id) => apiProvider(id) as LanguageModel;
+          return compatible(toCloudflareGatewayModelId(modelId));
         }
 
         gateway = createAiGateway({
@@ -258,8 +258,7 @@ export function cloudflareAiGateway(
       }
 
       if (compatible) {
-        const apiProvider = compatible;
-        return apiProvider(toCloudflareGatewayModelId(modelId)) as LanguageModel;
+        return compatible(toCloudflareGatewayModelId(modelId));
       }
 
       if (!gateway || !unified) {

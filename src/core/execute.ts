@@ -1,5 +1,5 @@
-import type { LanguageModel, ModelMessage, ProviderMetadata, TelemetrySettings } from 'ai';
-import { generateObject } from 'ai';
+import type { LanguageModel, ModelMessage, ProviderMetadata, TelemetryOptions } from 'ai';
+import { generateText, Output } from 'ai';
 import type { z } from 'zod';
 import type { ContentPart, Message } from './types';
 
@@ -12,7 +12,8 @@ type ExecuteOptions<TSchema extends z.ZodType> = {
   temperature?: number;
   maxTokens?: number;
   providerOptions?: Record<string, Record<string, unknown>>;
-  experimental_telemetry?: TelemetrySettings;
+  telemetry?: TelemetryOptions;
+  runtimeContext?: Record<string, unknown>;
 };
 
 type ExecuteResult<T> = {
@@ -35,10 +36,10 @@ function toSdkMessage(msg: {
 }
 
 /**
- * Assembles the message chain and calls AI SDK's `generateObject`.
+ * Assembles the message chain and calls AI SDK's `generateText` with an object output.
  *
  * Message ordering:
- *   1. System prompt (injected via `system` param)
+ *   1. System prompt (injected via `instructions` param)
  *   2. messages chain (if provided)
  *   3. Final user message (from `input:` function)
  */
@@ -66,26 +67,25 @@ export async function execute<TSchema extends z.ZodType>(
   // Add final user message
   sdkMessages.push(toSdkMessage({ role: 'user', content: userContent }));
 
-  const result = await generateObject<TSchema, 'object', z.output<TSchema>>({
+  const result = await generateText({
     model,
-    system: systemPrompt,
+    instructions: systemPrompt,
     messages: sdkMessages,
-    schema,
+    output: Output.object({ schema }),
     temperature,
     maxOutputTokens: maxTokens,
     maxRetries: 0,
     ...(options.providerOptions && { providerOptions: options.providerOptions as never }),
-    ...(options.experimental_telemetry && {
-      experimental_telemetry: options.experimental_telemetry,
-    }),
+    ...(options.telemetry && { telemetry: options.telemetry }),
+    ...(options.runtimeContext && { runtimeContext: options.runtimeContext }),
   });
 
   return {
-    output: result.object,
+    output: result.output as z.output<TSchema>,
     usage: {
       inputTokens: result.usage.inputTokens ?? 0,
       outputTokens: result.usage.outputTokens ?? 0,
     },
-    providerMetadata: result.providerMetadata ?? undefined,
+    providerMetadata: result.finalStep.providerMetadata ?? undefined,
   };
 }
