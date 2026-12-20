@@ -138,6 +138,7 @@ async function fetchLangfuseObservations(
       'funcaiInputTokens',
       'funcaiOutputTokens',
       'funcaiTotalTokens',
+      'openrouterUpstreamInferenceCostUsd',
     ].join(','),
   );
 
@@ -179,8 +180,14 @@ function isFuncaiChain(observation: LangfuseObservation): boolean {
   return observation.type === 'CHAIN' && observation.name === FEATURE_ID;
 }
 
+function hasUsage(observation: LangfuseObservation): boolean {
+  return Object.values(observation.usageDetails ?? {}).some(
+    (value) => typeof value === 'number' && value > 0,
+  );
+}
+
 function isGenerationWithUsage(observation: LangfuseObservation): boolean {
-  return observation.type === 'GENERATION' && Boolean(observation.usageDetails);
+  return observation.type === 'GENERATION' && hasUsage(observation);
 }
 
 function isPositiveCost(value: unknown): value is number {
@@ -299,7 +306,13 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
     );
     const serialized = JSON.stringify(observations);
 
-    expect(observations.some((observation) => observation.type === 'GENERATION')).toBe(true);
+    // Exactly one of each unless a retry added a model call; AGENT and SPAN must not repeat its usage.
+    const generations = observations.filter((observation) => observation.type === 'GENERATION');
+    const observationsWithUsage = observations.filter(hasUsage);
+    expect(generations.length).toBeGreaterThanOrEqual(1);
+    expect(generations.length).toBeLessThanOrEqual(detailed.attempts);
+    expect(observationsWithUsage.length).toBeGreaterThanOrEqual(1);
+    expect(observationsWithUsage.length).toBeLessThanOrEqual(detailed.attempts);
     expect(
       observations.some(
         (observation) =>
@@ -318,8 +331,6 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
     expect(serialized).toContain(sessionId);
     expect(serialized).toContain('e2e-langfuse-standard-object');
     expect(serialized).toContain('ci-live-observability');
-    expect(serialized).toContain('ai.response.providerMetadata');
-    expect(serialized).toContain('upstreamInferenceCost');
 
     const chain = observations.find(isFuncaiChain);
     const generation = observations.find(isGenerationWithUsage);
@@ -339,6 +350,7 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
         funcaiOutputTokens: detailed.usage.outputTokens,
         funcaiTotalTokens: detailed.usage.inputTokens + detailed.usage.outputTokens,
         funcaiCostUsd: detailed.cost,
+        openrouterUpstreamInferenceCostUsd: expect.any(Number),
       }),
     );
     expect(chain?.model).toBe(TEST_MODEL);
@@ -357,7 +369,8 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
         total: expect.any(Number),
       }),
     );
-    expect(JSON.stringify(generation?.metadata)).toContain('ai.response.providerMetadata');
+    expect(generation?.name).toBe(`chat ${TEST_MODEL}`);
+    expect(generation?.metadata).toEqual(expect.objectContaining({ funcaiTraceId: traceId }));
     expect(providerCost).toBe(detailed.cost);
     expect(providerCost).toBeGreaterThan(0);
     expect(normalizedGenerationCostTotal).toBeCloseTo(detailed.cost ?? 0, 8);

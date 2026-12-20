@@ -228,6 +228,19 @@ describe('indexTemplate', () => {
     expect(result).toContain("model: '@cf/zai-org/glm-4.7-flash'");
   });
 
+  it('starts the PostHog exporter next to the trace plugin, since the plugin alone sends nothing', () => {
+    const result = indexTemplate(customOpts({ posthog: true }));
+
+    expect(result).toContain(
+      "import { posthog, startPostHogTelemetry } from 'funcai/trace/posthog'",
+    );
+    expect(result).toContain(
+      'export const telemetry = startPostHogTelemetry(process.env.POSTHOG_API_KEY!);',
+    );
+    expect(result).toContain('trace: posthog(process.env.POSTHOG_API_KEY!),');
+    expect(indexTemplate(defaultOpts())).not.toContain('startPostHogTelemetry');
+  });
+
   it('exports the function with correct name and type', () => {
     const result = indexTemplate(defaultOpts());
 

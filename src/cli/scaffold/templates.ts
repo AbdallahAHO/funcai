@@ -368,15 +368,23 @@ export function indexTemplate(opts: ScaffoldOptions, aiContent?: AiContent): str
     `  input: ${inputImplementation},`,
   ].filter((line): line is string => line !== null);
 
-  const posthogImport = opts.posthog ? "import { posthog } from 'funcai/trace/posthog';\n" : '';
+  const posthogImport = opts.posthog
+    ? "import { posthog, startPostHogTelemetry } from 'funcai/trace/posthog';\n"
+    : '';
   const posthogTrace = opts.posthog ? `\n  trace: posthog(process.env.POSTHOG_API_KEY!),` : '';
+  const posthogTelemetry = opts.posthog
+    ? `/** Exports traces to PostHog. Call \`telemetry.shutdown()\` before the process exits. */
+export const telemetry = startPostHogTelemetry(process.env.POSTHOG_API_KEY!);
+
+`
+    : '';
 
   return `import { ${funcaiImports.join(', ')} } from 'funcai';
 import { ${providerName} } from '${providerPackage}';
 ${posthogImport}import { examples } from './few-shots';
 import { ${camel}Schema, type ${pascal}Output } from './schema';
 
-const ai = createAiFn({
+${posthogTelemetry}const ai = createAiFn({
   provider: ${providerName}(),${cacheConfig}${posthogTrace}
 });
 
