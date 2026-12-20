@@ -1,4 +1,5 @@
-import { experimental_decide, type ProviderMetadata } from 'ai';
+import type { ProviderMetadata } from 'ai';
+import * as aiSdk from 'ai';
 import { FuncaiError } from '@/core/errors';
 import { withRetry } from '@/core/retry';
 import type { CallOptions, MockImplementation, TracePlugin } from '@/core/types';
@@ -46,6 +47,20 @@ function readConfidence(metadata: ProviderMetadata | undefined): Record<string, 
 function readCost(metadata: ProviderMetadata | undefined): number | undefined {
   const usage = metadata?.openrouter?.usage;
   return isRecord(usage) && typeof usage.cost === 'number' ? usage.cost : undefined;
+}
+
+/**
+ * Looks the decision API up when a decision runs. The AI SDK marks it experimental, and a
+ * named import would stop every funcai import from loading if a release renamed it.
+ */
+function requireSdkDecide(): typeof aiSdk.experimental_decide {
+  const decide = (aiSdk as Partial<typeof aiSdk>).experimental_decide;
+  if (decide) return decide;
+
+  throw new FuncaiError('ai.decide: the installed "ai" package has no experimental_decide', {
+    code: 'FUNCAI_MODEL_UNSUPPORTED_SCHEMA',
+    hint: 'Install an "ai" version inside the range this funcai release declares as a peer, or upgrade funcai.',
+  });
 }
 
 /**
@@ -108,6 +123,7 @@ export function createDecide<
     }
 
     const start = nowMs();
+    const decideWithSdk = requireSdkDecide();
     const state = config.state(input);
 
     const {
@@ -126,7 +142,7 @@ export function createDecide<
         };
 
         const operation = async () => {
-          const decided = await experimental_decide({
+          const decided = await decideWithSdk({
             model: decisionModel({ modelId: currentModelId }),
             state,
             questions: config.questions,
