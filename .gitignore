@@ -7,3 +7,4 @@ coverage/
 .turbo/
 .DS_Store
 .infisical.json
+evals/.results/
