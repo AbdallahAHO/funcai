@@ -4,7 +4,7 @@
  * Return a ContentPart[] from the input function to send files alongside text.
  * The AI SDK handles URL fetching, base64 encoding, and MIME negotiation.
  *
- * Uses google/gemini-2.5-flash — handles both vision and PDF natively.
+ * Uses google/gemini-3.5-flash — handles both vision and PDF natively.
  *
  * Run: set OPENROUTER_API_KEY in your shell or CI, then `pnpm multimodal`.
  */
@@ -26,7 +26,7 @@ const SAMPLE_PDF = 'https://pdfobject.com/pdf/sample.pdf';
 // ---------------------------------------------------------------------------
 
 const readRecipe = ai.fn({
-  model: 'google/gemini-2.5-flash',
+  model: 'google/gemini-3.5-flash',
   system:
     'You are an OCR specialist. Extract the text from the handwritten recipe image. Identify the title, author, and list all ingredients.',
   schema: z.object({
@@ -51,7 +51,7 @@ console.log('OCR result:', ocrResult);
 // ---------------------------------------------------------------------------
 
 const extractPdf = ai.fn({
-  model: 'google/gemini-2.5-flash',
+  model: 'google/gemini-3.5-flash',
   system:
     'Extract document metadata. Identify the title, subtitle, page count, and whether the body is real content or placeholder text.',
   schema: z.object({
@@ -81,7 +81,7 @@ type RecipeAnalysisInput = {
 };
 
 const analyzeRecipe = ai.fn({
-  model: 'google/gemini-2.5-flash',
+  model: 'google/gemini-3.5-flash',
   system:
     'You are a culinary historian. Analyze the handwritten recipe. Report writing characteristics, list ingredients, and note any historical baking techniques.',
   schema: z.object({
@@ -119,7 +119,7 @@ type ComplianceInput = {
 };
 
 const reviewCompliance = ai.fn({
-  model: 'google/gemini-2.5-flash',
+  model: 'google/gemini-3.5-flash',
   system:
     'Check the document against the provided checklist. Report which items are present vs missing. Be honest — if the document is a placeholder, most items will be missing.',
   schema: z.object({
