@@ -1,5 +1,19 @@
-import { AiFnError } from '@/core/errors';
-import { calculateDelay, isRetryable, withRetry } from '@/core/retry';
+import { APICallError } from 'ai';
+import { AiFnError, FuncaiError } from '@/core/errors';
+import { calculateDelay, isRetryable, retryAfterDelay, withRetry } from '@/core/retry';
+
+const apiError = (
+  statusCode: number | undefined,
+  message: string,
+  extra: Partial<ConstructorParameters<typeof APICallError>[0]> = {},
+) =>
+  new APICallError({
+    message,
+    url: 'https://provider.test/v1/chat/completions',
+    requestBodyValues: {},
+    statusCode,
+    ...extra,
+  });
 
 // --------------------------------------------------------------------------
 // isRetryable
@@ -61,6 +75,113 @@ describe('isRetryable', () => {
     expect(isRetryable(42)).toBe(false);
     expect(isRetryable(null)).toBe(false);
     expect(isRetryable(undefined)).toBe(false);
+  });
+});
+
+describe('isRetryable with AI SDK errors', () => {
+  it.each([408, 409, 429, 500, 501, 524, 529])('trusts the SDK for HTTP %i', (statusCode) => {
+    expect(isRetryable(apiError(statusCode, 'provider error'))).toBe(true);
+  });
+
+  it.each([400, 401, 403, 404, 422])('does not retry HTTP %i', (statusCode) => {
+    expect(isRetryable(apiError(statusCode, 'provider error'))).toBe(false);
+  });
+
+  it.each([
+    'Cannot connect to API: read ECONNRESET',
+    'Cannot connect to API: getaddrinfo ENOTFOUND openrouter.ai',
+    'Cannot connect to API: other side closed',
+  ])('retries the connection failure "%s"', (message) => {
+    expect(isRetryable(apiError(undefined, message, { isRetryable: true }))).toBe(true);
+  });
+
+  it('retries an error that arrived inside an HTTP 200 response with a retryable code', () => {
+    const inBand = apiError(200, 'Provider returned error', { data: { code: 502 } });
+    expect(isRetryable(inBand)).toBe(true);
+  });
+
+  it('does not retry an error inside an HTTP 200 response with a final code', () => {
+    const inBand = apiError(200, 'Invalid request', { data: { code: 400 } });
+    expect(isRetryable(inBand)).toBe(false);
+  });
+
+  it('does not retry a 5xx the provider marked as final', () => {
+    expect(isRetryable(apiError(503, 'Model was removed', { isRetryable: false }))).toBe(false);
+  });
+
+  it('reads a numeric string code inside an HTTP 200 response', () => {
+    const inBand = apiError(200, 'Slow down', { data: { code: '429' } });
+    expect(isRetryable(inBand)).toBe(true);
+  });
+
+  it('falls back to the message of an HTTP 200 error that carries no code', () => {
+    const inBand = apiError(200, 'Rate limit exceeded', { data: { code: null } });
+    expect(isRetryable(inBand)).toBe(true);
+  });
+
+  it('does not second-guess a final API error whose message mentions a 5xx number', () => {
+    const contextLength = apiError(400, 'Your messages resulted in 150532 tokens.');
+    expect(isRetryable(contextLength)).toBe(false);
+  });
+
+  it('reads the status a provider client left on the error cause', () => {
+    const error = new Error('model is loading', { cause: { status_code: 503 } });
+    expect(isRetryable(error)).toBe(true);
+  });
+
+  it('retries a timed-out attempt', () => {
+    const timeout = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    expect(isRetryable(timeout)).toBe(true);
+  });
+
+  it('does not retry an aborted attempt', () => {
+    expect(isRetryable(new DOMException('This operation was aborted', 'AbortError'))).toBe(false);
+  });
+});
+
+// --------------------------------------------------------------------------
+// retryAfterDelay
+// --------------------------------------------------------------------------
+
+describe('retryAfterDelay', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const rateLimited = (responseHeaders: Record<string, string>) =>
+    apiError(429, 'Slow down', { responseHeaders });
+
+  it('reads retry-after-ms as milliseconds', () => {
+    expect(retryAfterDelay(rateLimited({ 'retry-after-ms': '1500' }))).toBe(1500);
+  });
+
+  it('reads retry-after as seconds', () => {
+    expect(retryAfterDelay(rateLimited({ 'retry-after': '7' }))).toBe(7000);
+  });
+
+  it('reads retry-after as an HTTP date', () => {
+    vi.useFakeTimers({ now: new Date('2026-01-01T00:00:00Z') });
+    const header = { 'retry-after': 'Thu, 01 Jan 2026 00:00:12 GMT' };
+
+    expect(retryAfterDelay(rateLimited(header))).toBe(12_000);
+  });
+
+  it('prefers retry-after-ms and ignores header casing', () => {
+    const headers = { 'Retry-After-Ms': '250', 'Retry-After': '30' };
+    expect(retryAfterDelay(rateLimited(headers))).toBe(250);
+  });
+
+  it('caps the wait at 60 seconds', () => {
+    expect(retryAfterDelay(rateLimited({ 'retry-after': '3600' }))).toBe(60_000);
+  });
+
+  it.each([
+    ['no headers', apiError(429, 'Slow down')],
+    ['an unreadable header', rateLimited({ 'retry-after': 'soon' })],
+    ['a negative wait', rateLimited({ 'retry-after-ms': '-5' })],
+    ['a plain error', new Error('rate limit')],
+  ])('returns undefined for %s', (_label, error) => {
+    expect(retryAfterDelay(error)).toBeUndefined();
   });
 });
 
@@ -267,5 +388,78 @@ describe('withRetry', () => {
     expect(result).toBe('ok');
     expect(model).toBe('model-b');
     expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for the delay the provider asked for before retrying', async () => {
+    vi.useFakeTimers();
+    const rateLimited = apiError(429, 'Slow down', { responseHeaders: { 'retry-after': '20' } });
+    const fn = vi.fn().mockRejectedValueOnce(rateLimited).mockResolvedValue('recovered');
+
+    const pending = withRetry({ fn, primaryModel: 'model-a', retries: 1 });
+
+    await vi.advanceTimersByTimeAsync(19_000);
+    expect(fn).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(pending).resolves.toMatchObject({ result: 'recovered', attempts: 2 });
+  });
+
+  it('rethrows a FuncaiError as it is, without retries or fallbacks', async () => {
+    const missingKey = new FuncaiError('API key is required', { code: 'FUNCAI_MISSING_API_KEY' });
+    const fn = vi.fn().mockRejectedValue(missingKey);
+
+    const pending = withRetry({ fn, primaryModel: 'model-a', retries: 3, fallback: ['model-b'] });
+
+    await expect(pending).rejects.toBe(missingKey);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not start when the signal is already aborted', async () => {
+    const fn = vi.fn().mockResolvedValue('ok');
+    const abortSignal = AbortSignal.abort();
+
+    const pending = withRetry({ fn, primaryModel: 'model-a', retries: 2, abortSignal });
+
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('stops without retries or fallbacks once the caller aborts', async () => {
+    const controller = new AbortController();
+    const fn = vi.fn().mockImplementation(async () => {
+      controller.abort();
+      throw controller.signal.reason;
+    });
+
+    const pending = withRetry({
+      fn,
+      primaryModel: 'model-a',
+      retries: 3,
+      fallback: ['model-b'],
+      abortSignal: controller.signal,
+    });
+
+    await expect(pending).rejects.toBe(controller.signal.reason);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('wakes from the backoff when the caller aborts', async () => {
+    const controller = new AbortController();
+    const retryableError = Object.assign(new Error('server error'), { statusCode: 503 });
+    const fn = vi.fn().mockRejectedValue(retryableError);
+
+    const pending = withRetry({
+      fn,
+      primaryModel: 'model-a',
+      retries: 3,
+      abortSignal: controller.signal,
+    });
+    const settled = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+
+    await vi.advanceTimersByTimeAsync(10);
+    controller.abort();
+
+    await settled;
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 });

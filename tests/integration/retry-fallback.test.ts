@@ -2,6 +2,7 @@ import { MockLanguageModelV3 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { AiFnError, createAiFn } from '@/index';
+import { apiError, jsonReply, modelThat } from './mock-v4';
 
 const mockResponse = (json: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(json) }],
@@ -197,5 +198,66 @@ describe('retry-fallback: retries exhausted, fallback model, AiFnError', () => {
     expect(result.model).toBe('backup-model');
     expect(result.output).toEqual({ value: 'fallback-result' });
     expect(result.attempts).toBe(2); // 1 primary fail + 1 fallback success
+  });
+});
+
+describe('retry-fallback: AI SDK error classes', () => {
+  const statusSchema = z.object({ status: z.string() });
+
+  const checkWith = (doGenerate: Parameters<typeof modelThat>[0], retries: number) => {
+    const ai = createAiFn({ provider: { model: () => modelThat(doGenerate) }, retries });
+
+    return ai.fn({
+      model: 'primary-model',
+      system: 'Check status.',
+      schema: statusSchema,
+      input: (text: string) => text,
+    });
+  };
+
+  it.concurrent.each([
+    ['HTTP 529 overloaded', apiError(529, 'Overloaded')],
+    ['HTTP 408 request timeout', apiError(408, 'Request Timeout')],
+    [
+      'a dropped connection',
+      apiError(undefined, 'Cannot connect to API: read ECONNRESET', { isRetryable: true }),
+    ],
+    [
+      'a rate limit reported inside an HTTP 200 response',
+      apiError(200, 'Slow down', { data: { code: 429, message: 'Slow down' } }),
+    ],
+  ])('retries %s on the same model', async (_label, error) => {
+    const doGenerate = vi
+      .fn()
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce(jsonReply({ status: 'ok' }));
+
+    const result = await checkWith(doGenerate, 1).detailed('ping');
+
+    expect(result.output).toEqual({ status: 'ok' });
+    expect(result.model).toBe('primary-model');
+    expect(doGenerate).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry an API error the provider marked as final', async () => {
+    const doGenerate = vi.fn().mockRejectedValue(apiError(400, 'Bad request'));
+
+    await expect(checkWith(doGenerate, 3)('ping')).rejects.toThrow(AiFnError);
+    expect(doGenerate).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits as long as the provider asks via retry-after-ms instead of the default backoff', async () => {
+    const doGenerate = vi
+      .fn()
+      .mockRejectedValueOnce(
+        apiError(429, 'Slow down', { responseHeaders: { 'retry-after-ms': '20' } }),
+      )
+      .mockResolvedValueOnce(jsonReply({ status: 'ok' }));
+    const started = performance.now();
+
+    await checkWith(doGenerate, 1)('ping');
+
+    expect(performance.now() - started).toBeLessThan(400);
+    expect(doGenerate).toHaveBeenCalledTimes(2);
   });
 });

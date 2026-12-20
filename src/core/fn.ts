@@ -211,6 +211,8 @@ export function createFn<
             schema: config.schema,
             temperature,
             maxTokens,
+            timeout: config.timeout,
+            abortSignal: options?.abortSignal,
             ...generateOptions,
             ...traceGenerateOptions,
           });
@@ -224,6 +226,7 @@ export function createFn<
       primaryModel: modelId,
       retries,
       fallback,
+      abortSignal: options?.abortSignal,
     });
 
     const latencyMs = nowMs() - start;

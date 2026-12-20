@@ -1,4 +1,11 @@
-import type { LanguageModel, ProviderMetadata, TelemetryOptions } from 'ai';
+import type {
+  JSONValue,
+  LanguageModel,
+  ProviderMetadata,
+  TelemetryOptions,
+  TimeoutConfiguration,
+  ToolSet,
+} from 'ai';
 import type { z } from 'zod';
 import type {
   CacheControl,
@@ -12,11 +19,14 @@ import type {
 // Provider
 // ---------------------------------------------------------------------------
 
+/** Provider-specific call options, keyed by provider name; values must be JSON-serializable. */
+export type ProviderOptions = Record<string, Record<string, JSONValue | undefined>>;
+
 export type Provider<TModelId extends string = string> = {
   id?: string;
   model: (config: { modelId: string }) => LanguageModel;
   buildGenerateOptions?: (config: { reasoning?: ReasoningConfig }) => {
-    providerOptions?: Record<string, Record<string, unknown>>;
+    providerOptions?: ProviderOptions;
   };
   /** Phantom field for model ID type propagation — never set at runtime */
   __modelId?: TModelId;
@@ -44,7 +54,12 @@ export type TraceGenerateOptions = {
 };
 
 export type TracePlugin = {
+  /** Receives the provider's `LanguageModelV4` and returns the model `ai.fn` calls. */
   wrap?: (model: LanguageModel, context: TraceContext) => LanguageModel;
+  /**
+   * Integrations returned in `telemetry.integrations` replace the ones registered with
+   * `registerTelemetry` for that call; the built-in plugins append the registered ones themselves.
+   */
   generateOptions?: (context: TraceContext) => TraceGenerateOptions;
   run?: <T>(context: TraceContext, operation: () => Promise<T>) => Promise<T>;
 };
@@ -76,7 +91,12 @@ export type PromptInput<TModelId extends string> = {
 export type TextPart = { type: 'text'; text: string };
 export type BinaryData = Uint8Array | ArrayBuffer;
 export type ImagePart = { type: 'image'; image: string | URL | BinaryData };
-export type AudioPart = { type: 'audio'; audio: BinaryData | string };
+export type AudioPart = {
+  type: 'audio';
+  audio: BinaryData | string;
+  /** Full IANA media type such as `audio/mpeg`; needed when it cannot be read from the data. */
+  mediaType?: string;
+};
 export type FilePart = {
   type: 'file';
   data: string | URL | BinaryData;
@@ -117,6 +137,8 @@ export type CallOptions = {
   sessionId?: string;
   properties?: Record<string, unknown>;
   cacheControl?: CacheControl;
+  /** Cancels the call: the running attempt is aborted and no retry or fallback follows. */
+  abortSignal?: AbortSignal;
 };
 
 // ---------------------------------------------------------------------------
@@ -183,6 +205,9 @@ export type FnConfig<
   // Retry + fallback
   retries?: number;
   fallback?: TModelId[];
+
+  /** Time limit in milliseconds (or `{ totalMs, stepMs }`) applied to each attempt separately. */
+  timeout?: TimeoutConfiguration<ToolSet>;
 
   // Opt-in result caching
   cache?: FnCacheConfig;
