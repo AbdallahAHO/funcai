@@ -103,8 +103,7 @@ export type Example<TOutput> = {
 // ---------------------------------------------------------------------------
 
 export type ReasoningConfig =
-  | { effort: 'xhigh' | 'high' | 'medium' | 'low' | 'minimal' | 'none' }
-  | { maxTokens: number };
+  { effort: 'xhigh' | 'high' | 'medium' | 'low' | 'minimal' | 'none' } | { maxTokens: number };
 
 // ---------------------------------------------------------------------------
 // Call options (passed at invocation time)
@@ -195,8 +194,7 @@ export type FnConfig<
 // ---------------------------------------------------------------------------
 
 export type MockImplementation<TInput, TOutput> =
-  | TOutput
-  | ((input: TInput) => TOutput | Promise<TOutput>);
+  TOutput | ((input: TInput) => TOutput | Promise<TOutput>);
 
 // ---------------------------------------------------------------------------
 // The callable AI function
