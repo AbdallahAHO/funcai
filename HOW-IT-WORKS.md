@@ -377,9 +377,9 @@ Not all models support all content types. Provider behavior:
 | Content type | Models that support it |
 |---|---|
 | `TextPart` | All models |
-| `ImagePart` | Vision models: `openai/gpt-4o*`, `google/gemini-2.5-*`, `anthropic/claude-*` |
-| `FilePart` (PDF) | `google/gemini-2.5-flash`, `google/gemini-2.5-pro`, `anthropic/claude-*`, `openai/gpt-4o*` |
-| `AudioPart` | `google/gemini-2.5-*` (native audio), models with Whisper pre-processing |
+| `ImagePart` | Vision models: `openai/gpt-4o*`, `google/gemini-3.*`, `anthropic/claude-*` |
+| `FilePart` (PDF) | `google/gemini-3.5-flash`, `google/gemini-3.1-pro-preview`, `anthropic/claude-*`, `openai/gpt-4o*` |
+| `AudioPart` | `google/gemini-3.*` (native audio), models with Whisper pre-processing |
 
 The library does not validate model capabilities — it passes content through and lets the provider return an error if the model does not support the content type. This keeps the library model-agnostic.
 

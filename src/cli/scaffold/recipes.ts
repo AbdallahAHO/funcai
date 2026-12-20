@@ -44,7 +44,7 @@ export const SCAFFOLD_RECIPES: Record<ScaffoldRecipeId, RecipeDefaults> = {
     fields: ['outcome', 'confidence', 'reason'],
     inputKind: 'text',
     cache: false,
-    fallback: ['anthropic/claude-haiku-4.5', 'google/gemini-2.5-flash'],
+    fallback: ['anthropic/claude-haiku-4.5', 'google/gemini-3.5-flash'],
   },
 };
 

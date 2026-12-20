@@ -4,7 +4,7 @@ import { createAiFn } from '@/core/factory';
 import { openrouter } from '@/provider/openrouter';
 
 // Gemini 2.5 Flash — handles both vision and PDF natively, cost-effective
-const MODEL = 'google/gemini-2.5-flash';
+const MODEL = 'google/gemini-3.5-flash';
 
 // 200-year-old pound cake recipe, handwritten by Nelle Tilford Noland
 // Dark ink on yellowed card stock, with a Truman Library / NARA stamp
