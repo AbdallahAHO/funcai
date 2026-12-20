@@ -19,7 +19,17 @@ function examplesSmoke(): void {
 
 function packageExports(): void {
   pnpm(['exec', 'publint']);
-  pnpm(['exec', 'attw', '--pack', '.', '--no-emoji', '--ignore-rules', 'no-resolution']);
+  pnpm([
+    'exec',
+    'attw',
+    '--pack',
+    '.',
+    '--no-emoji',
+    '--profile',
+    'esm-only',
+    '--ignore-rules',
+    'no-resolution',
+  ]);
 }
 
 function packageCheck(): void {
