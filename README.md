@@ -22,7 +22,7 @@ import { openrouter } from "funcai/providers/openrouter";
 const ai = createAiFn({ provider: openrouter() });
 
 const classifySentiment = ai.fn({
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Classify the sentiment of the given text.",
   schema: z.object({
     sentiment: z.enum(["positive", "negative", "neutral"]),
@@ -240,7 +240,7 @@ Enable extended thinking for models that support it. Control reasoning effort or
 
 ```typescript
 const analyzeContract = ai.fn({
-  model: "anthropic/claude-opus-4",
+  model: "anthropic/claude-opus-4.6",
   system: "Analyze complex legal contracts. Identify risks, obligations, and key terms.",
   schema: contractSchema,
   input: (doc: string) => doc,
@@ -249,7 +249,7 @@ const analyzeContract = ai.fn({
 
 // Or set a token budget for reasoning
 const classify = ai.fn({
-  model: "openai/o3",
+  model: "openai/gpt-5",
   system: "Classify support tickets.",
   schema: ticketSchema,
   input: (text: string) => text,
@@ -265,7 +265,7 @@ Automatic retries with exponential backoff, then fallback to alternative models.
 
 ```typescript
 const generateDescription = ai.fn({
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Write compelling product descriptions. Be specific, highlight key features, avoid cliches.",
   schema: z.object({
     headline: z.string(),
@@ -292,7 +292,7 @@ try {
   if (error instanceof AiFnError) {
     error.attempts;
     // → [
-    //     { model: "anthropic/claude-sonnet-4", error: RateLimitError, durationMs: 1200 },
+    //     { model: "anthropic/claude-sonnet-4.6", error: RateLimitError, durationMs: 1200 },
     //     { model: "openai/gpt-4o", error: TimeoutError, durationMs: 5000 },
     //     ...
     //   ]
@@ -321,7 +321,7 @@ const ai = createAiFn({
 
 const classifyTicket = ai.fn({
   id: "classify-ticket",
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Classify support tickets by intent and urgency.",
   schema: ticketSchema,
   input: (ticket: { subject: string; body: string }) =>
@@ -382,7 +382,7 @@ const result = await classifyEmail.detailed("Our team can't access the API since
 
 ```typescript
 const estimatePrice = ai.fn({
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Estimate competitive market price based on product details and comparable items.",
   schema: z.object({
     estimatedPrice: z.number(),
@@ -1100,7 +1100,7 @@ id: "classify-ticket"
 #### `model` *(required\*)* — OpenRouter model ID
 
 ```typescript
-model: "anthropic/claude-sonnet-4"
+model: "anthropic/claude-sonnet-4.6"
 model: "google/gemini-3.1-flash-lite-preview"          // cheaper, faster
 model: "google/gemini-3.5-flash"     // vision + PDF support
 ```
@@ -1363,7 +1363,7 @@ const result = await classifySentiment.detailed("The customer service was incred
 });
 // → {
 //     output: { sentiment: "positive", confidence: 0.92 },
-//     model: "anthropic/claude-sonnet-4",
+//     model: "anthropic/claude-sonnet-4.6",
 //     usage: { inputTokens: 38, outputTokens: 12 },
 //     cost: 0.00042,              // USD — when provider reports it (e.g. OpenRouter)
 //     traceId: "req-abc-123",
