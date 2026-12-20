@@ -11,7 +11,7 @@
 3. `await myFn(data)` — call it. Input gets formatted, system prompt gets assembled (with few-shots if any), an enabled cache is checked, the model is called via AI SDK's `generateText` with `Output.object` on misses, output is Zod-validated, optionally checked and transformed, and returned typed
 4. If it fails → retry with backoff → fall back to next model → throw `AiFnError` with full attempt history
 
-**The tech:** Built on [Vercel AI SDK](https://sdk.vercel.ai/) 7: `generateText` with `Output.object` for functions, `experimental_decide` for decisions. Provider entry points for OpenRouter, Cloudflare AI Gateway, LM Studio, Ollama and TypeSafe. PostHog and Langfuse tracing through AI SDK telemetry and OpenTelemetry. A small async KV cache contract for repeatable results. Factory functions and closures throughout; the only classes are the error types. ESM-only build via tsup, Node.js 22 or later.
+**The tech:** Built on [Vercel AI SDK](https://sdk.vercel.ai/) 7: `generateText` with `Output.object` for functions, `experimental_decide` for decisions. Provider entry points for OpenRouter, Cloudflare AI Gateway, LM Studio, Ollama and TypeSafe. PostHog and Langfuse tracing through AI SDK telemetry and OpenTelemetry. A small async KV cache contract for repeatable results. Factory functions and closures throughout; the only classes are the error types. ESM-only build via tsup, Node.js 22.12 or later.
 
 **Who this doc is for:** Contributors, maintainers, and anyone wanting a deep understanding of the internals. If you just want to use the library, see [README.md](./README.md).
 
@@ -1039,7 +1039,7 @@ The second block builds the CLI, `bin/funcai.ts` → `dist/bin/funcai.js`, witho
 
 Each export has a `types` condition followed by `default`. There are no separate `import` and `require` conditions, so a `require()` call resolves to the same ESM file, which Node.js 22.12 and later can load.
 
-`engines.node` is `>=22`. CI runs the gate on Node.js 22 and 24, on Linux, Windows and macOS.
+`engines.node` is `>=22.12`, the first release that loads ESM-only packages through `require()`, which is how the trace plugins load their optional peers. CI runs the gate on Node.js 22 and 24, on Linux, Windows and macOS.
 
 ### Tree-shaking considerations
 

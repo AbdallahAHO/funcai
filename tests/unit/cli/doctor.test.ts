@@ -23,6 +23,21 @@ describe('doctor CLI helpers', () => {
     expect(checks.find((check) => check.label === 'OpenRouter')?.status).toBe('warn');
   });
 
+  it.each([
+    ['22.11.0', 'fail'],
+    ['22.12.0', 'ok'],
+    ['24.1.0', 'ok'],
+  ])('reports Node.js %s as %s', async (version, status) => {
+    const original = Object.getOwnPropertyDescriptor(process.versions, 'node');
+    Object.defineProperty(process.versions, 'node', { value: version, configurable: true });
+    try {
+      const checks = await collectDoctorChecks([]);
+      expect(checks.find((check) => check.label === 'Node.js')?.status).toBe(status);
+    } finally {
+      if (original) Object.defineProperty(process.versions, 'node', original);
+    }
+  });
+
   it('validates models against the registry', async () => {
     const checks = await collectDoctorChecks([
       '--provider',

@@ -1393,15 +1393,15 @@ const result = await classifySentiment.detailed("The customer service was incred
 
 ## Requirements
 
-- Node.js >= 22
+- Node.js >= 22.12
 - `ai` 7.1.15 or later in the 7.x line, and `zod` >= 3.25.76 (peer dependencies)
 - The SDK of the provider you use (optional peers, see [Providers](#providers))
 - The packages of the trace plugin you use (optional peers, see [Tracing](#tracing))
-- ESM only. `require("funcai")` works on Node.js 22.12 and later
+- ESM only. `require("funcai")` works too
 
 ## Upgrading from v1
 
-- **Node.js 22** is the minimum, and the package is ESM only.
+- **Node.js 22.12** is the minimum, and the package is ESM only.
 - **Install `ai` and your provider's SDK** next to funcai, for example `pnpm add ai @openrouter/ai-sdk-provider`. v1 bundled all four provider SDKs.
 - **Langfuse**: move `@langfuse/tracing` and `@langfuse/otel` to 6.x and add `@langfuse/vercel-ai-sdk`.
 - **PostHog**: tracing now goes through OpenTelemetry. See [PostHog](#posthog) for the one-time setup.
