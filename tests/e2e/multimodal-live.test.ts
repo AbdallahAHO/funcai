@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createAiFn } from '@/core/factory';
 import { openrouter } from '@/provider/openrouter';
+import { LIVE_MAX_TOKENS } from './live-limits';
 
 // Gemini 2.5 Flash — handles both vision and PDF natively, cost-effective
 const MODEL = 'google/gemini-3.5-flash';
@@ -26,6 +27,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('Multimodal E2E', () => {
   it('extracts recipe text and metadata from a handwritten image', async () => {
     const readHandwriting = ai.fn({
       model: MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system:
         'You are an OCR specialist. Extract the text from the handwritten recipe image. Identify the recipe title, the author who wrote it, and list the ingredients.',
       schema: z.object({
@@ -53,6 +55,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('Multimodal E2E', () => {
   it('returns detailed metadata for image analysis via .detailed()', async () => {
     const analyzeImage = ai.fn({
       model: MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system:
         'Analyze the image. Determine the writing medium (ink color, paper type) and document type. Note whether the document has any official stamps or seals.',
       schema: z.object({
@@ -92,6 +95,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('Multimodal E2E', () => {
   it('extracts title and content from a PDF via file part', async () => {
     const extractPdf = ai.fn({
       model: MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system:
         'Extract the document title, subtitle, page count, and identify whether the body contains real content or placeholder text (like Lorem ipsum).',
       schema: z.object({
@@ -133,6 +137,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('Multimodal E2E', () => {
 
     const analyzeRecipe = ai.fn({
       model: MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system:
         'You are a culinary historian. Analyze the provided handwritten recipe image. Report on the writing characteristics, list the ingredients, and note whether specific baking techniques are mentioned.',
       schema: z.object({
@@ -190,6 +195,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('Multimodal E2E', () => {
 
     const reviewCompliance = ai.fn({
       model: MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system:
         'You are a compliance reviewer. Check the document against the provided checklist items. Report which items are present and which are missing. The document is a simple sample/placeholder — most checklist items will be missing.',
       schema: z.object({

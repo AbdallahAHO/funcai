@@ -30,7 +30,7 @@ Publishing is automatic. A successful CI run on `main` starts `Release`, which o
 Two GitHub rules shape the automation PRs (`automation/refresh-models`, `automation/release`):
 
 - GitHub holds the workflow runs of a PR opened by the Actions bot until a maintainer approves them ("Approve and run" on the PR). That click is the only manual step; auto-merge is already enabled.
-- A merge made with `GITHUB_TOKEN` starts no push run. The PR's own CI run therefore waits for its merge and dispatches CI on `main`, which is what Release reacts to. Keep that hand-off when editing `ci.yml` or `release.yml`.
+- A merge made with `GITHUB_TOKEN` starts no push run, and a CI run started with `GITHUB_TOKEN` fires no `workflow_run`. The hand-off is therefore explicit: the PR's own CI run waits for its merge and dispatches CI on `main`, and that run dispatches Release with the commit it validated (`hand-main-to-release`). Keep both steps when editing `ci.yml` or `release.yml`.
 
 ## Secrets
 

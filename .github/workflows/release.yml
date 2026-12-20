@@ -5,14 +5,78 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      head_sha:
+        description: Commit on main that CI has already passed
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  context:
+    # A CI run started with GITHUB_TOKEN fires no workflow_run, so CI dispatches this workflow with the commit it validated.
+    name: Resolve release context
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      mode: ${{ steps.resolve.outputs.mode }}
+      head_sha: ${{ steps.resolve.outputs.head_sha }}
+      head_subject: ${{ steps.resolve.outputs.head_subject }}
+    steps:
+      - name: Resolve the validated commit
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_HEAD_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+          DISPATCH_HEAD_SHA: ${{ inputs.head_sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+            if [ "$RUN_CONCLUSION" != "success" ] || { [ "$RUN_EVENT" != "push" ] && [ "$RUN_EVENT" != "workflow_dispatch" ]; }; then
+              echo "mode=skip" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            head_sha="$RUN_HEAD_SHA"
+            head_subject=$(printf '%s\n' "$RUN_HEAD_MESSAGE" | head -1)
+          else
+            head_sha="$DISPATCH_HEAD_SHA"
+            if ! [[ "$head_sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::head_sha must be a full commit SHA."
+              exit 1
+            fi
+            passed=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?head_sha=$head_sha&branch=main&status=success" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+            if [ "$passed" = "0" ]; then
+              echo "::error::No successful CI run on main for $head_sha."
+              exit 1
+            fi
+            head_subject=$(gh api "repos/$GH_REPO/commits/$head_sha" --jq '.commit.message' | head -1)
+          fi
+
+          case "$head_subject" in
+            'chore: release v'*) mode=publish ;;
+            *) mode=prepare ;;
+          esac
+
+          {
+            echo "mode=$mode"
+            echo "head_sha=$head_sha"
+            echo "head_subject=$head_subject"
+          } >> "$GITHUB_OUTPUT"
+
   prepare-release-pr:
     # Regular main pushes prepare a release PR instead of publishing directly.
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
-      !startsWith(github.event.workflow_run.head_commit.message, 'chore: release v')
+    needs: context
+    if: needs.context.outputs.mode == 'prepare'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,7 +85,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ needs.context.outputs.head_sha }}
 
       - name: Configure git
         if: env.ACT != 'true'
@@ -92,7 +156,7 @@ jobs:
       - name: Collect release commits
         id: commits
         env:
-          ACT_HEAD_COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+          ACT_HEAD_COMMIT_MESSAGE: ${{ needs.context.outputs.head_subject }}
         run: |
           if [ "${ACT:-}" = "true" ]; then
             LATEST_TAG=""
@@ -170,10 +234,8 @@ jobs:
 
   publish-release:
     # Release PR merges publish only after CI has passed on the release commit.
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
-      startsWith(github.event.workflow_run.head_commit.message, 'chore: release v')
+    needs: context
+    if: needs.context.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -182,7 +244,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ needs.context.outputs.head_sha }}
 
       - name: Configure git
         if: env.ACT != 'true'
@@ -206,7 +268,7 @@ jobs:
       - name: Validate release commit
         id: release
         env:
-          HEAD_COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+          HEAD_COMMIT_MESSAGE: ${{ needs.context.outputs.head_subject }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           TAG="v${VERSION}"

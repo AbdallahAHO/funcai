@@ -130,3 +130,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: gh workflow run CI --ref main
+
+  hand-main-to-release:
+    # GitHub fires no workflow_run for a run started with GITHUB_TOKEN, so Release would never see this one.
+    name: Hand main to Release
+    needs: [validate]
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch Release for this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run Release --ref main -f head_sha="$GITHUB_SHA"
+

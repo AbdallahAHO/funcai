@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createAiFn } from '@/core/factory';
 import { openrouter } from '@/provider/openrouter';
+import { LIVE_MAX_TOKENS } from './live-limits';
 
 // Use cheapest reliable model with structured output support
 const TEST_MODEL = 'google/gemini-3.1-flash-lite-preview';
@@ -12,6 +13,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('OpenRouter E2E', () => {
   it('returns structured output matching schema', async () => {
     const classify = ai.fn({
       model: TEST_MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system:
         'Classify the intent as greeting, question, or command. Return only the structured output.',
       schema: z.object({
@@ -29,6 +31,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('OpenRouter E2E', () => {
   it('returns detailed metadata via .detailed()', async () => {
     const classify = ai.fn({
       model: TEST_MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system: 'Classify the intent as greeting, question, or command.',
       schema: z.object({
         intent: z.enum(['greeting', 'question', 'command']),
@@ -59,6 +62,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('OpenRouter E2E', () => {
     const prompt = ai.definePrompt({
       id: 'e2e-classify',
       model: TEST_MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       temperature: 0,
       system: 'Extract the language of the input text.',
     });
@@ -81,6 +85,7 @@ describe.skipIf(!process.env.OPENROUTER_API_KEY)('OpenRouter E2E', () => {
   it('supports few-shot examples', async () => {
     const sentiment = ai.fn({
       model: TEST_MODEL,
+      maxTokens: LIVE_MAX_TOKENS,
       system: 'Classify the sentiment of the text.',
       schema: z.object({
         sentiment: z.enum(['positive', 'negative', 'neutral']),
