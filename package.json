@@ -1,7 +1,7 @@
 {
   "name": "funcai",
   "version": "1.5.0",
-  "description": "AI as a Function — structured AI output with typed providers, tracing, and retry",
+  "description": "AI as a Function \u2014 structured AI output with typed providers, tracing, and retry",
   "type": "module",
   "sideEffects": false,
   "packageManager": "pnpm@10.33.0",
@@ -125,18 +125,28 @@
     "prepare": "husky"
   },
   "peerDependencies": {
-    "@langfuse/otel": "^5.5.3",
-    "@langfuse/tracing": "^5.5.3",
+    "@ai-sdk/openai-compatible": "^3.0.109",
+    "@ai-sdk/otel": "^1.0.206",
+    "@ai-sdk/typesafe-ai": "^3.0.56",
+    "@langfuse/otel": "^6.2.0",
+    "@langfuse/tracing": "^6.2.0",
+    "@langfuse/vercel-ai-sdk": "^6.2.0",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
     "@opentelemetry/sdk-node": "^0.219.0",
-    "@posthog/ai": "^8.2.1",
+    "@posthog/ai": "^8.25.3",
+    "ai": "^7.1.15",
+    "ai-sdk-ollama": "^4.7.1",
     "posthog-node": "^5.38.2",
     "zod": "^3.25.76 || ^4.1.8"
   },
   "peerDependenciesMeta": {
-    "posthog-node": {
+    "@ai-sdk/openai-compatible": {
       "optional": true
     },
-    "@posthog/ai": {
+    "@ai-sdk/otel": {
+      "optional": true
+    },
+    "@ai-sdk/typesafe-ai": {
       "optional": true
     },
     "@langfuse/otel": {
@@ -145,20 +155,33 @@
     "@langfuse/tracing": {
       "optional": true
     },
+    "@langfuse/vercel-ai-sdk": {
+      "optional": true
+    },
+    "@openrouter/ai-sdk-provider": {
+      "optional": true
+    },
     "@opentelemetry/sdk-node": {
+      "optional": true
+    },
+    "@posthog/ai": {
+      "optional": true
+    },
+    "ai-sdk-ollama": {
+      "optional": true
+    },
+    "posthog-node": {
       "optional": true
     }
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.109",
     "@clack/prompts": "^1.6.0",
-    "@openrouter/ai-sdk-provider": "^3.1.0",
-    "ai": "^7.1.15",
-    "ai-gateway-provider": "^4.0.2",
-    "ai-sdk-ollama": "^4.7.1",
     "gray-matter": "^4.0.3"
   },
   "devDependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.109",
+    "@ai-sdk/otel": "^1.0.206",
+    "@ai-sdk/typesafe-ai": "^3.0.56",
     "@arethetypeswrong/cli": "^0.18.6",
     "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.3.0",
@@ -166,10 +189,16 @@
     "@langfuse/otel": "^6.2.0",
     "@langfuse/tracing": "^6.2.0",
     "@langfuse/vercel-ai-sdk": "^6.2.0",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
+    "@opentelemetry/api": "^1.9.1",
     "@opentelemetry/sdk-node": "^0.219.0",
+    "@opentelemetry/sdk-trace-base": "^2.0.0",
     "@posthog/ai": "^8.25.3",
     "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^4.1.9",
+    "ai": "^7.1.15",
+    "ai-gateway-provider": "^4.0.2",
+    "ai-sdk-ollama": "^4.7.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "posthog-node": "^5.38.2",
@@ -196,6 +225,6 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
