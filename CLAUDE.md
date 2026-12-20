@@ -1,0 +1,3 @@
+# funcai
+
+@AGENTS.md
