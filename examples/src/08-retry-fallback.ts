@@ -18,7 +18,7 @@ const ai = createAiFn({
 
 // This function uses a fallback chain
 const extract = ai.fn({
-  model: 'anthropic/claude-sonnet-4',
+  model: 'anthropic/claude-sonnet-4.6',
   system: 'Extract structured contact information from the text.',
   schema: z.object({
     name: z.string(),

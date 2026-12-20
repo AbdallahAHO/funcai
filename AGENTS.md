@@ -7,7 +7,7 @@ Typed structured-output functions over the Vercel AI SDK, published to npm as `f
 - `pnpm gate` is the pre-push check: Biome, typecheck, build, unit tests.
 - `pnpm maintenance:gate` is what the weekly refresh runs: the gate plus package checks, examples and live e2e.
 - `pnpm test:e2e` calls live providers. Each suite skips when its keys are unset. The Langfuse suite writes a real trace to whichever project `LANGFUSE_*` points at, so unset those variables unless tracing is what you are testing.
-- `examples/` is its own package with its own lockfile and no `packageManager` pin. Run its installs with the pnpm version pinned in the root `package.json`.
+- `examples/` is its own package with its own lockfile. It links the root package, so its `zod` must match the root's.
 
 ## Generated files
 
@@ -20,14 +20,17 @@ Model IDs hardcoded in `src/cli/scaffold/` are type-checked against the OpenRout
 ## Pull requests
 
 - The PR title is linted as a Conventional Commit and becomes the squash commit, which decides the release.
-- `main` requires commitlint and all nine `<os> / Node <version>` jobs, on a branch that is up to date.
+- `main` requires commitlint and all six `<os> / Node <version>` jobs (Node 22 and 24), on a branch that is up to date.
 - Only the `ubuntu-latest / Node 22` job runs live e2e, and only when the run has secrets. Dependabot's own runs have none.
 
 ## Releases
 
 Publishing is automatic. A successful CI run on `main` starts `Release`, which opens a `chore: release vX.Y.Z` PR when `fix` or `feat` commits are unreleased (`scripts/release-plan.ts`). Merging that PR publishes to npm with provenance and creates the GitHub release.
 
-Merges made by workflows use `GITHUB_TOKEN` and start no push run. The CI run on an `automation/*` branch therefore waits for its merge and dispatches CI on `main` itself. Keep that hand-off when editing `ci.yml` or `release.yml`.
+Two GitHub rules shape the automation PRs (`automation/refresh-models`, `automation/release`):
+
+- GitHub holds the workflow runs of a PR opened by the Actions bot until a maintainer approves them ("Approve and run" on the PR). That click is the only manual step; auto-merge is already enabled.
+- A merge made with `GITHUB_TOKEN` starts no push run. The PR's own CI run therefore waits for its merge and dispatches CI on `main`, which is what Release reacts to. Keep that hand-off when editing `ci.yml` or `release.yml`.
 
 ## Secrets
 

@@ -36,15 +36,15 @@ function parseOptions(args: string[]): DoctorOptions {
 
 function checkNodeVersion(): DoctorCheck {
   const version = process.versions.node;
-  const major = Number(version.split('.')[0] ?? 0);
-  if (major >= 20) {
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  if (major > 22 || (major === 22 && minor >= 12)) {
     return { label: 'Node.js', status: 'ok', message: version };
   }
 
   return {
     label: 'Node.js',
     status: 'fail',
-    message: `${version} detected. funcai requires Node.js >=20.`,
+    message: `${version} detected. funcai requires Node.js >=22.12.`,
   };
 }
 

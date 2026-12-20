@@ -2,6 +2,14 @@
 
 Use Ollama when you want funcai to call local models through the Ollama API.
 
+## Install
+
+```bash
+pnpm add funcai ai zod ai-sdk-ollama
+```
+
+funcai does not install `ai-sdk-ollama` for you. It is an optional peer dependency, so the Ollama provider needs it in your own `package.json`.
+
 ## Import
 
 ```ts

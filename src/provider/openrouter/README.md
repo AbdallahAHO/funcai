@@ -2,6 +2,14 @@
 
 Use OpenRouter when you want a hosted model router with typed model metadata, response healing, usage accounting, multimodal model discovery, and provider-specific reasoning options.
 
+## Install
+
+```bash
+pnpm add funcai ai zod @openrouter/ai-sdk-provider
+```
+
+funcai does not install `@openrouter/ai-sdk-provider` for you. It is an optional peer dependency, so the OpenRouter provider needs it in your own `package.json`.
+
 ## Import
 
 ```ts
@@ -42,6 +50,7 @@ const ai = createAiFn({
     },
     responseHealing: true,
     usage: true,
+    fetch: customFetch,
   }),
 });
 ```

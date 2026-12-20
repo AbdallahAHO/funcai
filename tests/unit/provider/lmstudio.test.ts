@@ -1,4 +1,4 @@
-import { generateObject } from 'ai';
+import { generateText, Output } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { lmstudio } from '@/provider/lmstudio';
@@ -44,13 +44,13 @@ describe('lmstudio', () => {
 
     const provider = lmstudio({ fetch });
 
-    const result = await generateObject({
+    const result = await generateText({
       model: provider.model({ modelId: 'google/gemma-4-26b-a4b' }),
       prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+      output: Output.object({ schema: z.object({ status: z.string() }) }),
     });
 
-    expect(result.object).toEqual({ status: 'ok' });
+    expect(result.output).toEqual({ status: 'ok' });
     expect(calls).toEqual(['http://127.0.0.1:1234/v1/chat/completions']);
   });
 
@@ -90,10 +90,10 @@ describe('lmstudio', () => {
       fetch,
     });
 
-    await generateObject({
+    await generateText({
       model: provider.model({ modelId: 'custom-model' }),
       prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+      output: Output.object({ schema: z.object({ status: z.string() }) }),
     });
 
     expect(calls).toEqual(['http://lmstudio.test/v1/chat/completions']);

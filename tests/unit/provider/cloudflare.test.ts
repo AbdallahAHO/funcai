@@ -1,4 +1,4 @@
-import { generateObject } from 'ai';
+import { generateText, Output } from 'ai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import {
@@ -106,13 +106,13 @@ describe('cloudflareAiGateway', () => {
       apiKey: 'cf-aig-test',
     });
 
-    const result = await generateObject({
+    const result = await generateText({
       model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
       prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+      output: Output.object({ schema: z.object({ status: z.string() }) }),
     });
 
-    expect(result.object).toEqual({ status: 'ok' });
+    expect(result.output).toEqual({ status: 'ok' });
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe(
       'https://gateway.ai.cloudflare.com/v1/account-test/production/compat/chat/completions',
@@ -161,16 +161,18 @@ describe('cloudflareAiGateway', () => {
       globalApiKey: 'global-key-test',
     });
 
-    const result = await generateObject({
+    const result = await generateText({
       model: provider.model({ modelId: '@cf/meta/llama-4-scout-17b-16e-instruct' }),
       prompt: 'read the archive card',
-      schema: z.object({
-        documentType: z.string(),
-        needsHumanReview: z.boolean(),
+      output: Output.object({
+        schema: z.object({
+          documentType: z.string(),
+          needsHumanReview: z.boolean(),
+        }),
       }),
     });
 
-    expect(result.object).toEqual({
+    expect(result.output).toEqual({
       documentType: 'recipe_card',
       needsHumanReview: false,
     });
@@ -220,10 +222,10 @@ describe('cloudflareAiGateway', () => {
       },
     });
 
-    await generateObject({
+    await generateText({
       model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
       prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+      output: Output.object({ schema: z.object({ status: z.string() }) }),
     });
 
     expect(calls[0]?.url).toBe(
@@ -231,8 +233,8 @@ describe('cloudflareAiGateway', () => {
     );
     expect(calls[0]?.headers.get('authorization')).toBe('Bearer env-token');
     expect(calls[0]?.headers.get('cf-aig-authorization')).toBe('Bearer env-token');
-    expect(calls[0]?.headers.get('cf-skip-cache')).toBe('true');
-    expect(calls[0]?.headers.get('cf-cache-ttl')).toBe('3600');
+    expect(calls[0]?.headers.get('cf-aig-skip-cache')).toBe('true');
+    expect(calls[0]?.headers.get('cf-aig-cache-ttl')).toBe('3600');
     expect(calls[0]?.headers.get('cf-aig-metadata')).toBe('{"feature":"unit-test"}');
     expect(calls[0]?.headers.get('cf-aig-request-timeout')).toBe('5000');
     expect(calls[0]?.headers.get('cf-aig-max-attempts')).toBe('3');
@@ -276,10 +278,10 @@ describe('cloudflareAiGateway', () => {
       globalApiKey: 'global-key-test',
     });
 
-    await generateObject({
+    await generateText({
       model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
       prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+      output: Output.object({ schema: z.object({ status: z.string() }) }),
     });
 
     expect(calls[0]?.url).toBe(
@@ -291,59 +293,153 @@ describe('cloudflareAiGateway', () => {
     expect(calls[0]?.headers.get('cf-aig-authorization')).toBeNull();
   });
 
-  it('can use a Cloudflare Workers AI Gateway binding without an API token', async () => {
-    delete process.env.CLOUDFLARE_ACCOUNT_ID;
-    delete process.env.CLOUDFLARE_AI_GATEWAY_API_KEY;
-    delete process.env.CLOUDFLARE_API_TOKEN;
-    delete process.env.CLOUDFLARE_AUTH_TOKEN;
-    delete process.env.CLOUDFLARE_EMAIL;
-    delete process.env.CLOUDFLARE_API_EMAIL;
-    delete process.env.CLOUDFLARE_GLOBAL_API_KEY;
-    delete process.env.CLOUDFLARE_API_KEY;
+  describe('through a Workers AI Gateway binding', () => {
+    type BindingEntry = {
+      provider: string;
+      endpoint: string;
+      headers: Record<string, string>;
+      query: Record<string, unknown>;
+    };
 
-    const bindingCalls: Array<{ body: unknown; hasSignal: boolean }> = [];
-    const binding = {
-      run: vi.fn(async (body: unknown, options?: { signal?: AbortSignal }) => {
-        bindingCalls.push({ body, hasSignal: options?.signal instanceof AbortSignal });
-        return jsonResponse({
+    function createBinding(content: unknown) {
+      const run = vi.fn(async (_entries: unknown, _options?: { signal?: AbortSignal }) =>
+        jsonResponse({
           id: 'chatcmpl-test',
           object: 'chat.completion',
           created: 0,
           model: 'workers-ai/@cf/zai-org/glm-4.7-flash',
-          choices: [
-            {
-              index: 0,
-              message: { role: 'assistant', content: '{"status":"ok"}' },
-              finish_reason: 'stop',
-            },
-          ],
-          usage: {
-            prompt_tokens: 10,
-            completion_tokens: 4,
-            total_tokens: 14,
-          },
-        });
-      }),
-    };
+          choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 10, completion_tokens: 4, total_tokens: 14 },
+        }),
+      );
+      const firstEntry = () => (run.mock.calls[0]?.[0] as BindingEntry[] | undefined)?.[0];
 
-    const provider = cloudflareAiGateway({ binding });
+      return { run, firstEntry };
+    }
 
-    const result = await generateObject({
-      model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
-      prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+    it('needs no account or API token', async () => {
+      delete process.env.CLOUDFLARE_ACCOUNT_ID;
+      delete process.env.CLOUDFLARE_AI_GATEWAY_API_KEY;
+      delete process.env.CLOUDFLARE_API_TOKEN;
+      delete process.env.CLOUDFLARE_AUTH_TOKEN;
+      delete process.env.CLOUDFLARE_EMAIL;
+      delete process.env.CLOUDFLARE_API_EMAIL;
+      delete process.env.CLOUDFLARE_GLOBAL_API_KEY;
+      delete process.env.CLOUDFLARE_API_KEY;
+      const globalFetch = vi.fn();
+      vi.stubGlobal('fetch', globalFetch);
+
+      const binding = createBinding('{"status":"ok"}');
+      const provider = cloudflareAiGateway({ binding });
+
+      const result = await generateText({
+        model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
+        prompt: 'ping',
+        output: Output.object({ schema: z.object({ status: z.string() }) }),
+      });
+
+      expect(result.output).toEqual({ status: 'ok' });
+      expect(binding.run).toHaveBeenCalledOnce();
+      expect(globalFetch).not.toHaveBeenCalled();
+      expect(binding.run.mock.calls[0]?.[1]?.signal).toBeUndefined();
+      expect(binding.firstEntry()?.provider).toBe('compat');
+      expect(binding.firstEntry()?.endpoint).toBe('chat/completions');
+      expect(binding.firstEntry()?.query.model).toBe('workers-ai/@cf/zai-org/glm-4.7-flash');
+      expect(binding.firstEntry()?.query.response_format).toBeDefined();
+      expect(binding.firstEntry()?.headers.authorization).toBeUndefined();
     });
 
-    expect(result.object).toEqual({ status: 'ok' });
-    expect(binding.run).toHaveBeenCalledOnce();
-    expect(bindingCalls[0]?.hasSignal).toBe(false);
+    it('normalizes responses that return object content directly', async () => {
+      const binding = createBinding({ status: 'ok' });
+      const provider = cloudflareAiGateway({ binding });
 
-    const body = bindingCalls[0]?.body as Array<{
-      provider: string;
-      query: Record<string, unknown>;
-    }>;
-    expect(body[0]?.provider).toBe('compat');
-    expect(body[0]?.query.model).toBe('workers-ai/@cf/zai-org/glm-4.7-flash');
+      const result = await generateText({
+        model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
+        prompt: 'ping',
+        output: Output.object({ schema: z.object({ status: z.string() }) }),
+      });
+
+      expect(result.output).toEqual({ status: 'ok' });
+    });
+
+    it('sends Gateway options, custom headers, query params and the provider key', async () => {
+      const binding = createBinding('{"status":"ok"}');
+      const provider = cloudflareAiGateway({
+        binding,
+        providerApiKey: 'upstream-key',
+        headers: { 'x-team': 'search', 'cf-aig-cache-ttl': '1' },
+        queryParams: { source: 'funcai' },
+        gatewayOptions: {
+          cacheKey: 'ticket-42',
+          cacheTtl: 3600,
+          collectLog: false,
+          eventId: 'evt-1',
+          byokAlias: 'secondary',
+          zdr: true,
+          metadata: { feature: 'unit-test', tokens: 12n },
+          retries: { maxAttempts: 2 },
+        },
+      });
+
+      await generateText({
+        model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
+        prompt: 'ping',
+        output: Output.object({ schema: z.object({ status: z.string() }) }),
+      });
+
+      expect(binding.firstEntry()?.endpoint).toBe('chat/completions?source=funcai');
+      expect(binding.firstEntry()?.headers).toMatchObject({
+        authorization: 'Bearer upstream-key',
+        'x-team': 'search',
+        'cf-aig-cache-key': 'ticket-42',
+        'cf-aig-cache-ttl': '3600',
+        'cf-aig-collect-log': 'false',
+        'cf-aig-event-id': 'evt-1',
+        'cf-aig-byok-alias': 'secondary',
+        'cf-aig-zdr': 'true',
+        'cf-aig-metadata': '{"feature":"unit-test","tokens":"12"}',
+        'cf-aig-max-attempts': '2',
+      });
+      expect(binding.firstEntry()?.headers['cf-aig-skip-cache']).toBeUndefined();
+      expect(binding.firstEntry()?.headers['cf-aig-retry-delay']).toBeUndefined();
+    });
+
+    it('forwards the abort signal to the binding', async () => {
+      const binding = createBinding('{"status":"ok"}');
+      const provider = cloudflareAiGateway({ binding });
+      const controller = new AbortController();
+
+      await generateText({
+        model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
+        prompt: 'ping',
+        output: Output.object({ schema: z.object({ status: z.string() }) }),
+        abortSignal: controller.signal,
+      });
+
+      expect(binding.run.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
+    });
+
+    it('reports a Gateway error response with its status code', async () => {
+      const binding = {
+        run: vi.fn(
+          async () =>
+            new Response(
+              JSON.stringify({ success: false, error: [{ code: 2009, message: 'Unauthorized' }] }),
+              { status: 401, headers: { 'Content-Type': 'application/json' } },
+            ),
+        ),
+      };
+      const provider = cloudflareAiGateway({ binding });
+
+      await expect(
+        generateText({
+          model: provider.model({ modelId: '@cf/zai-org/glm-4.7-flash' }),
+          prompt: 'ping',
+          output: Output.object({ schema: z.object({ status: z.string() }) }),
+          maxRetries: 0,
+        }),
+      ).rejects.toMatchObject({ statusCode: 401 });
+    });
   });
 });
 

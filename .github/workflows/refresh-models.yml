@@ -13,7 +13,6 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -68,15 +67,6 @@ jobs:
           labels: |
             maintenance
             models
-
-      - name: Dispatch PR validation
-        if: env.ACT != 'true' && steps.create-pr.outputs.pull-request-number != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh workflow run CI \
-            --ref automation/refresh-models \
-            -f pr_title='fix(models): refresh model registries'
 
       - name: Enable auto-merge for refresh PR
         if: env.ACT != 'true' && steps.create-pr.outputs.pull-request-number != ''

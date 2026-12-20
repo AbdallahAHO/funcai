@@ -1,11 +1,15 @@
-import { createRequire } from 'node:module';
-import type { TelemetrySettings } from 'ai';
+import type { Telemetry } from 'ai';
 import type { TraceContext, TracePlugin } from '@/core/types';
+import { requireOptionalPeer } from './optional-peer';
+import {
+  includeEveryKey,
+  type SpanProcessorLike,
+  startSpanProcessorTelemetry,
+  type TelemetryHandle,
+  withGlobalIntegrations,
+} from './telemetry';
 
-const require = createRequire(import.meta.url);
-
-type TelemetryMetadata = NonNullable<TelemetrySettings['metadata']>;
-type TelemetryMetadataValue = TelemetryMetadata[string];
+type LangfuseMetadata = Record<string, unknown>;
 
 type LangfuseTraceConfig = {
   /**
@@ -44,81 +48,93 @@ type StartLangfuseTelemetryConfig = LangfuseTelemetryConfig & {
   serviceName?: string;
 };
 
-type LangfuseSpanProcessorLike = {
-  forceFlush: () => Promise<void>;
-  shutdown: () => Promise<void>;
-};
+type LangfuseSpanProcessorLike = SpanProcessorLike;
 
-type LangfuseNodeSdkLike = {
-  start: () => void;
-  shutdown: () => Promise<void>;
-};
-
-type LangfuseTelemetryHandle = {
-  sdk: LangfuseNodeSdkLike;
-  spanProcessor: LangfuseSpanProcessorLike;
-  forceFlush: () => Promise<void>;
-  shutdown: () => Promise<void>;
-};
+type LangfuseTelemetryHandle = TelemetryHandle<LangfuseSpanProcessorLike>;
 
 type LangfuseObservationLike = {
   update?: (attributes: Record<string, unknown>) => unknown;
 };
 
+type LangfuseTracing = {
+  propagateAttributes: <T>(
+    params: Record<string, unknown>,
+    operation: () => Promise<T>,
+  ) => Promise<T>;
+  startActiveObservation: <T>(
+    name: string,
+    operation: (observation: LangfuseObservationLike) => Promise<T>,
+    options?: Record<string, unknown>,
+  ) => Promise<T>;
+  createTraceId: (seed?: string) => Promise<string>;
+};
+
+type LangfuseAiSdkIntegration = {
+  LangfuseVercelAiSdkIntegration: new () => Telemetry;
+};
+
+type LangfuseOtel = {
+  LangfuseSpanProcessor: new (config?: LangfuseTelemetryConfig) => LangfuseSpanProcessorLike;
+};
+
 const INSTALL_HINT =
-  'Langfuse trace integration requires "@langfuse/tracing", "@langfuse/otel", and "@opentelemetry/sdk-node". Install them: pnpm add @langfuse/tracing @langfuse/otel @opentelemetry/sdk-node';
+  'Langfuse trace integration requires "@langfuse/tracing", "@langfuse/otel", "@langfuse/vercel-ai-sdk", and "@opentelemetry/sdk-node". Install them: pnpm add @langfuse/tracing @langfuse/otel @langfuse/vercel-ai-sdk @opentelemetry/sdk-node';
 
 const LANGFUSE_TRACE_ID_PATTERN = /^[a-f0-9]{32}$/;
 
-function normalizeTelemetryValue(value: unknown): TelemetryMetadataValue | undefined {
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return value;
-  }
-  if (
-    Array.isArray(value) &&
-    value.every(
-      (item) => typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean',
-    )
-  ) {
-    return value as TelemetryMetadataValue;
-  }
+/** Langfuse drops a propagated value whose JSON encoding is longer than this. */
+const PROPAGATED_VALUE_LIMIT = 200;
 
+const TRUNCATION_MARK = '...';
+
+function withoutNullish(input: Record<string, unknown>): LangfuseMetadata {
+  return Object.fromEntries(
+    Object.entries(input).filter(([, value]) => value !== undefined && value !== null),
+  );
+}
+
+function toJson(value: unknown): string | undefined {
   try {
     return JSON.stringify(value);
   } catch {
-    return String(value);
+    return undefined;
   }
 }
 
-function normalizeTelemetryMetadata(input: Record<string, unknown>): TelemetryMetadata {
-  const metadata: TelemetryMetadata = {};
+function fitsPropagatedLimit(value: unknown): boolean {
+  const json = toJson(value);
+  return json !== undefined && json.length <= PROPAGATED_VALUE_LIMIT;
+}
 
-  for (const [key, value] of Object.entries(input)) {
-    const normalized = normalizeTelemetryValue(value);
-    if (normalized !== undefined) metadata[key] = normalized;
+/** Shortens a string until its JSON encoding, quotes and escapes included, fits the limit. */
+function truncateToPropagatedLimit(value: string): string {
+  if (fitsPropagatedLimit(value)) return value;
+
+  let keptLength = Math.min(value.length, PROPAGATED_VALUE_LIMIT);
+  while (
+    keptLength > 0 &&
+    !fitsPropagatedLimit(`${value.slice(0, keptLength)}${TRUNCATION_MARK}`)
+  ) {
+    keptLength -= 1;
   }
 
-  return metadata;
+  return `${value.slice(0, keptLength)}${TRUNCATION_MARK}`;
 }
 
-function truncate(value: string): string {
-  return value.length <= 200 ? value : value.slice(0, 197).concat('...');
+/** Keeps a value's type when it fits; an oversized one becomes a truncated string. */
+function fitPropagatedValue(value: unknown): unknown {
+  if (typeof value === 'string') return truncateToPropagatedLimit(value);
+
+  const json = toJson(value);
+  if (json === undefined || json.length <= PROPAGATED_VALUE_LIMIT) return value;
+
+  return truncateToPropagatedLimit(json);
 }
 
-function toPropagatedMetadata(metadata: TelemetryMetadata): Record<string, string> {
-  const propagated: Record<string, string> = {};
-
-  for (const [key, value] of Object.entries(metadata)) {
-    const stringValue = Array.isArray(value) ? JSON.stringify(value) : String(value);
-    propagated[key] = truncate(stringValue);
-  }
-
-  return propagated;
-}
-
-function toObservationMetadata(metadata: TelemetryMetadata): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(metadata));
+function toPropagatedMetadata(metadata: LangfuseMetadata): LangfuseMetadata {
+  return Object.fromEntries(
+    Object.entries(metadata).map(([key, value]) => [key, fitPropagatedValue(value)]),
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -151,8 +167,8 @@ function buildMetadata(
   context: TraceContext,
   config: LangfuseTraceConfig,
   langfuseTraceId?: string,
-): TelemetryMetadata {
-  return normalizeTelemetryMetadata({
+): LangfuseMetadata {
+  return withoutNullish({
     ...config.metadata,
     ...context.properties,
     feature: context.feature,
@@ -223,55 +239,16 @@ function getResultOutput(result: unknown): unknown {
   return isRecord(result) && 'output' in result ? result.output : undefined;
 }
 
-function requireLangfuseTracing(): {
-  propagateAttributes: <T>(
-    params: Record<string, unknown>,
-    operation: () => Promise<T>,
-  ) => Promise<T>;
-  startActiveObservation: <T>(
-    name: string,
-    operation: (observation: LangfuseObservationLike) => Promise<T>,
-    options?: Record<string, unknown>,
-  ) => Promise<T>;
-  createTraceId: (seed?: string) => Promise<string>;
-} {
-  try {
-    return require('@langfuse/tracing');
-  } catch {
-    throw new Error(INSTALL_HINT);
-  }
-}
-
-function requireLangfuseOtel(): {
-  LangfuseSpanProcessor: new (config?: LangfuseTelemetryConfig) => LangfuseSpanProcessorLike;
-} {
-  try {
-    return require('@langfuse/otel');
-  } catch {
-    throw new Error(INSTALL_HINT);
-  }
-}
-
-function requireNodeSdk(): {
-  NodeSDK: new (config: {
-    spanProcessors: LangfuseSpanProcessorLike[];
-    serviceName?: string;
-  }) => LangfuseNodeSdkLike;
-} {
-  try {
-    return require('@opentelemetry/sdk-node');
-  } catch {
-    throw new Error(INSTALL_HINT);
-  }
-}
-
 /**
  * Langfuse trace plugin for AI SDK telemetry.
  *
- * Enables per-call AI SDK telemetry and propagates Langfuse metadata before the
- * model call so user, session, tags, and custom properties attach to generated
- * spans. The plugin creates a parent Langfuse chain for the full funcai call
+ * Attaches Langfuse's AI SDK integration to each call and propagates Langfuse
+ * metadata before the model call so user, session, tags, and custom properties
+ * attach to generated spans. The plugin creates a parent Langfuse chain for the full funcai call
  * and lets AI SDK spans capture the model request underneath it.
+ *
+ * Integrations the app registered with `registerTelemetry` still receive each call, except a
+ * global `OpenTelemetry` or `LangfuseVercelAiSdkIntegration`, which would emit the same spans twice.
  *
  * @example
  * ```ts
@@ -282,23 +259,39 @@ function requireNodeSdk(): {
  * ```
  */
 export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
+  let integration: Telemetry | undefined;
+
+  const loadIntegration = (): Telemetry => {
+    const { LangfuseVercelAiSdkIntegration } = requireOptionalPeer<LangfuseAiSdkIntegration>(
+      '@langfuse/vercel-ai-sdk',
+      INSTALL_HINT,
+    );
+    return new LangfuseVercelAiSdkIntegration();
+  };
+
   return {
-    generateOptions: (context) => ({
-      experimental_telemetry: {
-        isEnabled: true,
-        functionId: context.feature,
-        ...(config.recordInputs !== undefined && { recordInputs: config.recordInputs }),
-        ...(config.recordOutputs !== undefined && { recordOutputs: config.recordOutputs }),
-        metadata: buildMetadata(
-          context,
-          config,
-          isLangfuseTraceId(context.traceId) ? context.traceId : undefined,
-        ),
-      },
-    }),
+    generateOptions: (context) => {
+      integration ??= loadIntegration();
+      const metadata = buildMetadata(
+        context,
+        config,
+        isLangfuseTraceId(context.traceId) ? context.traceId : undefined,
+      );
+
+      return {
+        runtimeContext: metadata,
+        telemetry: {
+          functionId: context.feature,
+          ...(config.recordInputs !== undefined && { recordInputs: config.recordInputs }),
+          ...(config.recordOutputs !== undefined && { recordOutputs: config.recordOutputs }),
+          includeRuntimeContext: includeEveryKey(metadata),
+          integrations: withGlobalIntegrations(integration),
+        },
+      };
+    },
     run: async (context, operation) => {
       const { createTraceId, propagateAttributes, startActiveObservation } =
-        requireLangfuseTracing();
+        requireOptionalPeer<LangfuseTracing>('@langfuse/tracing', INSTALL_HINT);
       const langfuseTraceId = isLangfuseTraceId(context.traceId)
         ? context.traceId
         : await createTraceId(context.traceId);
@@ -318,22 +311,15 @@ export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
           startActiveObservation(
             context.feature,
             async (observation) => {
-              observation.update?.({
-                model: context.model,
-                metadata: toObservationMetadata(metadata),
-              });
+              observation.update?.({ model: context.model, metadata });
 
               try {
                 const result = await operation();
-                const resultMetadata = buildResultMetadata(result);
 
                 observation.update?.({
                   model: context.model,
                   ...(config.recordOutputs !== false && { output: getResultOutput(result) }),
-                  metadata: {
-                    ...toObservationMetadata(metadata),
-                    ...resultMetadata,
-                  },
+                  metadata: { ...metadata, ...buildResultMetadata(result) },
                 });
 
                 return result;
@@ -341,7 +327,7 @@ export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
                 observation.update?.({
                   level: 'ERROR',
                   statusMessage: error instanceof Error ? error.message : String(error),
-                  metadata: toObservationMetadata(metadata),
+                  metadata,
                 });
                 throw error;
               }
@@ -373,7 +359,10 @@ export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
 export function createLangfuseSpanProcessor(
   config: LangfuseTelemetryConfig = {},
 ): LangfuseSpanProcessorLike {
-  const { LangfuseSpanProcessor } = requireLangfuseOtel();
+  const { LangfuseSpanProcessor } = requireOptionalPeer<LangfuseOtel>(
+    '@langfuse/otel',
+    INSTALL_HINT,
+  );
   return new LangfuseSpanProcessor(config);
 }
 
@@ -397,25 +386,13 @@ export function createLangfuseSpanProcessor(
 export function startLangfuseTelemetry(
   config: StartLangfuseTelemetryConfig = {},
 ): LangfuseTelemetryHandle {
-  const { NodeSDK } = requireNodeSdk();
   const { serviceName, ...spanProcessorConfig } = config;
-  const spanProcessor = createLangfuseSpanProcessor(spanProcessorConfig);
-  const sdk = new NodeSDK({
-    spanProcessors: [spanProcessor],
-    ...(serviceName && { serviceName }),
+
+  return startSpanProcessorTelemetry({
+    spanProcessor: createLangfuseSpanProcessor(spanProcessorConfig),
+    serviceName,
+    installHint: INSTALL_HINT,
   });
-
-  sdk.start();
-
-  return {
-    sdk,
-    spanProcessor,
-    forceFlush: () => spanProcessor.forceFlush(),
-    shutdown: async () => {
-      await spanProcessor.forceFlush();
-      await sdk.shutdown();
-    },
-  };
 }
 
 export type {

@@ -2,13 +2,15 @@
 
 AI as a Function — define a Zod schema, get validated structured output back. Retry, fallback, tracing, caching, multimodal, and cost tracking built in.
 
-Built on the [Vercel AI SDK](https://sdk.vercel.ai/). Wraps `generateObject` into typed, callable functions.
+Built on the [Vercel AI SDK](https://sdk.vercel.ai/) 7. Wraps structured generation into typed, callable functions, and decision models into typed, callable decisions.
 
 ## Install
 
 ```bash
-pnpm add funcai zod
+pnpm add funcai ai zod @openrouter/ai-sdk-provider
 ```
+
+Provider SDKs are optional peers, so you install only the one you use. [Providers](#providers) lists the package for each.
 
 ## Quick Start
 
@@ -20,7 +22,7 @@ import { openrouter } from "funcai/providers/openrouter";
 const ai = createAiFn({ provider: openrouter() });
 
 const classifySentiment = ai.fn({
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Classify the sentiment of the given text.",
   schema: z.object({
     sentiment: z.enum(["positive", "negative", "neutral"]),
@@ -238,7 +240,7 @@ Enable extended thinking for models that support it. Control reasoning effort or
 
 ```typescript
 const analyzeContract = ai.fn({
-  model: "anthropic/claude-opus-4",
+  model: "anthropic/claude-opus-4.6",
   system: "Analyze complex legal contracts. Identify risks, obligations, and key terms.",
   schema: contractSchema,
   input: (doc: string) => doc,
@@ -247,7 +249,7 @@ const analyzeContract = ai.fn({
 
 // Or set a token budget for reasoning
 const classify = ai.fn({
-  model: "openai/o3",
+  model: "openai/gpt-5",
   system: "Classify support tickets.",
   schema: ticketSchema,
   input: (text: string) => text,
@@ -263,7 +265,7 @@ Automatic retries with exponential backoff, then fallback to alternative models.
 
 ```typescript
 const generateDescription = ai.fn({
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Write compelling product descriptions. Be specific, highlight key features, avoid cliches.",
   schema: z.object({
     headline: z.string(),
@@ -290,7 +292,7 @@ try {
   if (error instanceof AiFnError) {
     error.attempts;
     // → [
-    //     { model: "anthropic/claude-sonnet-4", error: RateLimitError, durationMs: 1200 },
+    //     { model: "anthropic/claude-sonnet-4.6", error: RateLimitError, durationMs: 1200 },
     //     { model: "openai/gpt-4o", error: TimeoutError, durationMs: 5000 },
     //     ...
     //   ]
@@ -319,7 +321,7 @@ const ai = createAiFn({
 
 const classifyTicket = ai.fn({
   id: "classify-ticket",
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Classify support tickets by intent and urgency.",
   schema: ticketSchema,
   input: (ticket: { subject: string; body: string }) =>
@@ -380,7 +382,7 @@ const result = await classifyEmail.detailed("Our team can't access the API since
 
 ```typescript
 const estimatePrice = ai.fn({
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-sonnet-4.6",
   system: "Estimate competitive market price based on product details and comparable items.",
   schema: z.object({
     estimatedPrice: z.number(),
@@ -462,6 +464,9 @@ Full working examples in [`examples/`](./examples/):
 | 14 | `pnpm local:multilingual` | Local Gemma 4 multilingual support triage |
 | 17 | `pnpm cloudflare:basic` | Cloudflare AI Gateway + Workers AI structured ticket routing |
 | 18 | `pnpm cloudflare:vision` | Cloudflare AI Gateway multimodal structured archive intake |
+| 19 | `pnpm decide` | `ai.decide`: typed answers, thresholds and transforms |
+| 20 | `pnpm decide:box` | Decisions on an image, with a `box` location |
+| 21 | `pnpm decide:chain` | A decision routing into a function, and a decision checking a function's output |
 
 From `examples/`, set the relevant environment variables in your shell or CI,
 then run the matching script:
@@ -485,6 +490,143 @@ Validated local settings:
 - LM Studio: `LMSTUDIO_BASE_URL=http://192.168.2.188:1234/v1`, `LMSTUDIO_MODEL=google/gemma-4-26b-a4b`, then `pnpm lmstudio:vision`.
 - Ollama: `OLLAMA_BASE_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=gemma4:latest`, then `pnpm ollama:vision`.
 - Local multilingual: `LOCAL_PROVIDER=lmstudio` with the LM Studio settings above, then `pnpm local:multilingual`.
+
+---
+
+## Decisions
+
+`ai.decide` asks a decision model named, typed questions about one state. You get an answer per question with probabilities, not generated text, so the result plugs straight into application logic.
+
+```typescript
+const triage = ai.decide({
+  id: "triage-ticket",
+  model: "typesafe/jev-1.14",
+  fallback: ["google/gemini-decision-2"],
+  questions: {
+    urgent: { type: "boolean", instructions: "Is the customer blocked right now?" },
+    team: {
+      type: "choice",
+      instructions: "Which team should handle this request?",
+      criteria: {
+        billing: "Payments, invoices and refunds",
+        technical: "Outages, errors and configuration",
+      },
+    },
+    severity: {
+      type: "score",
+      instructions: "How severe is the customer impact?",
+      criteria: ["No impact", "Minor", "Major", "Critical"],
+    },
+  },
+  state: (ticket: Ticket) => ({ subject: ticket.subject, body: ticket.body }),
+});
+
+const answers = await triage(ticket);
+answers.team.choice;          // "billing" | "technical", typed from your criteria
+answers.urgent.probability;   // 0.97, the probability of yes
+answers.severity.score;       // 2.99, a position on the rubric
+```
+
+| Question | You define | You get |
+|----------|-----------|---------|
+| `boolean` | `instructions` | `probability` of yes, from 0 to 1 |
+| `choice` | `criteria`: option names with descriptions | `choice`, plus `probabilities` per option |
+| `score` | `criteria`: ordered rubric levels | `score`, a possibly fractional level index |
+| `box` | `instructions` | `box` with `top`, `bottom`, `left`, `right` from 0 to 1 |
+
+A probability is the model's estimate, not a guarantee. Pick thresholds against labeled examples from your own data, and keep exact rules (amounts, dates) in code.
+
+### State and transforms
+
+`state` turns your input into what the questions are asked about: a string, a JSON object, or ordered parts. `transform` turns the typed answers into the value your code acts on. It mirrors `transform` on `ai.fn`.
+
+```typescript
+const route = ai.decide({
+  model: "typesafe/jev-1.14",
+  questions,
+  state: (ticket: Ticket) => ({ subject: ticket.subject, body: ticket.body, plan: ticket.plan }),
+  transform: (answers, ticket) => ({
+    queue: answers.team.choice,
+    page: answers.urgent.probability >= 0.8 && ticket.plan !== "free",
+  }),
+});
+
+await route(ticket); // { queue: "technical", page: true }
+```
+
+### Images and `box`
+
+Pass images as `file` parts with their bytes and media type. A `box` question returns where something is, as edges measured from the image's top-left corner.
+
+```typescript
+import { file, text } from "funcai";
+
+const inspectScan = ai.decide({
+  model: "typesafe/jev-1.14",
+  questions: {
+    handwritten: { type: "boolean", instructions: "Is the document handwritten?" },
+    title: { type: "box", instructions: "Where is the title of the document?" },
+  },
+  state: (scan: Uint8Array) => [text("A scanned page from an archive."), file(scan, "image/jpeg")],
+});
+
+(await inspectScan(scan)).title.box; // { top: 0.02, bottom: 0.1, left: 0.07, right: 0.88 }
+```
+
+### Which models answer what
+
+| Provider | Models | Images | `box` |
+|----------|--------|--------|-------|
+| `openrouter()` | `typesafe/jev-1.14` | Yes | Yes |
+| `openrouter()` | `google/gemini-decision-2` | Yes | No |
+| `cloudflareAiGateway()` | `@cf/cloudflare/clef`, `clef-2`, `clef-flash`, `clef-omni` | Yes | No |
+| `typesafe()` | `jev-latest`, `jev-preview`, `jev-1.16.0`, `jev-1.14.0`, `jev-1.13.0` | PNG and JPEG | Yes |
+
+A question type the model cannot answer fails before any request is sent, so a `fallback` model can pick it up. Clef runs on the Workers AI REST API and needs `accountId` plus an API token, or email and Global API Key; a Gateway binding serves `ai.fn` only.
+
+TypeSafe serves decision models only, so pass it next to the provider your functions use:
+
+```typescript
+import { typesafe } from "funcai/providers/typesafe"; // pnpm add @ai-sdk/typesafe-ai
+
+const ai = createAiFn({ provider: openrouter(), decisionProvider: typesafe() });
+```
+
+### Chaining with `ai.fn`
+
+A decision is cheap and returns probabilities; a function writes. They chain in both directions.
+
+**Before a function**, a decision picks which function runs. Pass the same `sessionId` to tie both calls together in your traces.
+
+```typescript
+const pickTeam = ai.decide({
+  model: "typesafe/jev-1.14",
+  questions: { team: { type: "choice", instructions: "Which team?", criteria: { billing: "Payments", technical: "Outages" } } },
+  state: (ticket: Ticket) => ticket,
+  transform: (answers) => answers.team.choice,
+});
+
+const team = await pickTeam(ticket, { sessionId });   // "billing" | "technical"
+const reply = await drafts[team](ticket, { sessionId });
+```
+
+**After a function**, `check` lets a decision accept or reject the output. A rejected output counts as a failed attempt, so retries and fallback models apply.
+
+```typescript
+const summarize = ai.fn({
+  model: "google/gemini-3.1-flash-lite-preview",
+  fallback: ["google/gemini-3.5-flash"],
+  system: "Summarize the support ticket in one sentence.",
+  schema: z.object({ summary: z.string() }),
+  input: (source: string) => source,
+  check: async (output, source) =>
+    (await judgeSummary({ source, summary: output.summary })).faithful.probability >= 0.7,
+});
+```
+
+`check` takes any predicate, sync or async. When no output passes, the call fails with `FUNCAI_OUTPUT_REJECTED`.
+
+`ai.decide` also has `.detailed()` (usage, cost, attempts, and the provider's `confidence` per question) and the same `mock`, `mockOnce` and `unmock` as `ai.fn`. The AI SDK marks its decision API as experimental; funcai's own types keep your code stable if it changes.
 
 ---
 
@@ -638,7 +780,16 @@ Each provider has a focused setup guide:
 - [LM Studio](./src/provider/lmstudio/README.md)
 - [Ollama](./src/provider/ollama/README.md)
 
-**OpenRouter** ships built-in. Reads `OPENROUTER_API_KEY` from env or accepts it explicitly:
+Install the SDK for the provider you use:
+
+| Provider | Install |
+|----------|---------|
+| OpenRouter | `pnpm add @openrouter/ai-sdk-provider` |
+| Cloudflare AI Gateway, LM Studio | `pnpm add @ai-sdk/openai-compatible` |
+| Ollama | `pnpm add ai-sdk-ollama` |
+| TypeSafe (decisions only) | `pnpm add @ai-sdk/typesafe-ai` |
+
+**OpenRouter** reads `OPENROUTER_API_KEY` from env or accepts it explicitly:
 
 ```typescript
 import { openrouter } from "funcai/providers/openrouter";
@@ -650,7 +801,7 @@ createAiFn({ provider: openrouter({ apiKey: "sk-or-..." }) });
 <details>
 <summary><strong>Response healing & usage accounting</strong> — enabled by default</summary>
 
-- **Response healing** — auto-repairs malformed JSON responses before they reach your schema validation. Perfect for `generateObject` (all funcai calls are non-streaming).
+- **Response healing** — auto-repairs malformed JSON responses before they reach your schema validation. A good fit here, since all funcai calls are non-streaming.
 - **Usage accounting** — surfaces cost, cached tokens, and reasoning tokens in `providerMetadata`. Extracted automatically by `.detailed()`.
 
 Both can be opted out if needed:
@@ -690,7 +841,7 @@ import {
 
 </details>
 
-**Cloudflare AI Gateway** ships built-in for Workers AI models that explicitly support structured output. Reads `CLOUDFLARE_ACCOUNT_ID` plus either `CLOUDFLARE_AI_GATEWAY_API_KEY` / `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_EMAIL` + `CLOUDFLARE_GLOBAL_API_KEY` from env. API tokens need `AI Gateway Read`, `AI Gateway Write`, `AI Gateway Run`, and `Workers AI Read`. Uses Cloudflare's auto-created `default` gateway unless you pass `gatewayId` or set `CLOUDFLARE_AI_GATEWAY_ID`.
+**Cloudflare AI Gateway** serves Workers AI models that explicitly support structured output. Reads `CLOUDFLARE_ACCOUNT_ID` plus either `CLOUDFLARE_AI_GATEWAY_API_KEY` / `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_EMAIL` + `CLOUDFLARE_GLOBAL_API_KEY` from env. API tokens need `AI Gateway Read`, `AI Gateway Write`, `AI Gateway Run`, and `Workers AI Read`. Uses Cloudflare's auto-created `default` gateway unless you pass `gatewayId` or set `CLOUDFLARE_AI_GATEWAY_ID`.
 
 ```typescript
 import { cloudflareAiGateway } from "funcai/providers/cloudflare";
@@ -743,7 +894,7 @@ import {
 
 Use `pnpm update:cloudflare-models --write` to refresh the generated registry from Cloudflare docs.
 
-**LM Studio** ships built-in via the OpenAI-compatible local server:
+**LM Studio** connects through its OpenAI-compatible local server:
 
 ```typescript
 import { lmstudio } from "funcai/providers/lmstudio";
@@ -760,7 +911,7 @@ LM Studio structured output works with schema-based JSON responses. In local tes
 
 In local testing with Gemma 4 vision, smaller schemas were more reliable than OCR-heavy ones. See the local intake-triage example in [`examples/src/12-lmstudio-gemma4-vision.ts`](./examples/src/12-lmstudio-gemma4-vision.ts) and the full walkthrough in [`examples/README.md`](./examples/README.md).
 
-**Ollama** ships built-in via the local Ollama API:
+**Ollama** connects through the local Ollama API:
 
 ```typescript
 import { ollama } from "funcai/providers/ollama";
@@ -796,54 +947,61 @@ createAiFn({ provider: anthropic });
 
 ### PostHog
 
+funcai sends PostHog traces as OpenTelemetry spans.
+
 ```bash
-pnpm add posthog-node @posthog/ai
+pnpm add @posthog/ai @ai-sdk/otel @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http
 ```
 
 ```typescript
-import { posthog } from "funcai/trace/posthog";
+import { posthog, startPostHogTelemetry } from "funcai/trace/posthog";
+
+const telemetry = startPostHogTelemetry("phc_your_project_key");
 
 const ai = createAiFn({
   provider: openrouter(),
   trace: posthog("phc_your_project_key"),
 });
 
-// userId, sessionId, and properties from .detailed() flow into PostHog automatically
 await classify.detailed("input", {
-  userId: "user_2xK9mQ",       // → posthogDistinctId
-  sessionId: "sess_8f3a1b",    // → $ai_session_id
-  properties: { env: "prod" }, // → custom event properties
+  userId: "user_2xK9mQ",       // → posthog.distinct_id
+  sessionId: "sess_8f3a1b",    // → $session_id and $ai_session_id
+  properties: { env: "prod" }, // → span attributes of the same name
 });
+
+await telemetry.shutdown();
 ```
 
-<details>
-<summary><strong>Bring your own client</strong> — control flush/shutdown</summary>
+`startPostHogTelemetry()` starts the exporter. If your app already runs OpenTelemetry, add `createPostHogSpanProcessor()` to its span processors instead. Without one of the two, nothing reaches PostHog.
 
-By default, the plugin creates an internal PostHog client. Pass your own to control its lifecycle — useful in tests, serverless, or anywhere you need to guarantee events flush before exit.
+The function id names the root span and is also sent as `feature`. The funcai trace id is sent as `funcaiTraceId`.
+
+Spans are batched. Call `telemetry.shutdown()` before the process exits, or `telemetry.forceFlush()` at the end of a serverless request.
+
+<details>
+<summary><strong>Bring your own client</strong> — context and privacy mode</summary>
+
+Pass your own `posthog-node` client as `client` to both `posthog()` and the helper. Each call then runs inside `client.withContext()`, and the client's privacy mode applies to the exported spans.
 
 ```typescript
 import { PostHog } from "posthog-node";
-import { posthog } from "funcai/trace/posthog";
+import { posthog, startPostHogTelemetry } from "funcai/trace/posthog";
 
-const ph = new PostHog("phc_your_project_key", { host: "https://eu.i.posthog.com" });
+const client = new PostHog("phc_your_project_key", { host: "https://eu.i.posthog.com" });
+const telemetry = startPostHogTelemetry({ apiKey: "phc_your_project_key", client });
 
 const ai = createAiFn({
   provider: openrouter(),
-  trace: posthog({ apiKey: "phc_your_project_key", client: ph }),
+  trace: posthog({ apiKey: "phc_your_project_key", client }),
 });
-
-// When done (e.g. afterAll in tests, or before process exit):
-await ph.shutdown();
 ```
 
 </details>
 
 ### Langfuse
 
-Langfuse uses the AI SDK's OpenTelemetry spans. Start telemetry once in your app or script, then use `trace: langfuse()` to enable and label each funcai call.
-
 ```bash
-pnpm add @langfuse/tracing @langfuse/otel @opentelemetry/sdk-node
+pnpm add @langfuse/tracing @langfuse/otel @langfuse/vercel-ai-sdk @opentelemetry/sdk-node
 ```
 
 ```env
@@ -877,11 +1035,19 @@ await classify.detailed("input", {
 await telemetry.shutdown();
 ```
 
-If your app already owns OpenTelemetry setup, use `createLangfuseSpanProcessor()` instead and add the returned processor to your existing SDK/tracer provider. `langfuse()` still belongs in `createAiFn({ trace })` so each AI SDK call gets `functionId`, user/session ids, tags, and metadata.
+Call `startLangfuseTelemetry()` once at startup and pass `trace: langfuse()` to `createAiFn`. If your app already runs OpenTelemetry, add `createLangfuseSpanProcessor()` to its span processors instead.
 
-The plugin creates a parent `CHAIN` observation for the full funcai call and lets the AI SDK emit child `SPAN`/`GENERATION` observations for the model request. The parent chain carries `funcaiTraceId`, `langfuseTraceId`, token totals, and provider-reported cost metadata such as `funcaiCostUsd`. When the supplied funcai `traceId` is already a valid 32-character OpenTelemetry trace id, Langfuse uses it as the primary trace id; otherwise the plugin derives a deterministic Langfuse trace id and keeps the original id in `funcaiTraceId`.
+Each call writes one `CHAIN` observation named after the function id, with an `AGENT`, a `SPAN` and one `GENERATION` (`chat <model>`) under it. Token usage and Langfuse cost are on the generation. Provider-reported cost is on the chain as `funcaiCostUsd`. When the funcai `traceId` is already a valid 32-character OpenTelemetry trace id, Langfuse uses it as the trace id; otherwise the plugin derives one and keeps the original in `funcaiTraceId`.
 
-Langfuse normalized cost (`totalCost`) is inferred on the child `GENERATION` observation. For OpenRouter models, run `pnpm langfuse:setup` with `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` configured to install the project model pricing rules used by the live E2E suite. The script is idempotent and skips cleanly when credentials are absent. Provider-reported cost is still attached as `funcaiCostUsd` for auditing and comparison.
+Langfuse limits trace-level metadata to 200 characters per value, so longer values are cut and end in `...`. Each observation keeps the full value.
+
+`startLangfuseTelemetry()` exports traces only. Set `OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` to turn the OpenTelemetry metric or log exporter on.
+
+For OpenRouter models, run `pnpm langfuse:setup` with the three `LANGFUSE_*` variables set to install the model pricing rules the live E2E suite relies on. The script is idempotent and skips when credentials are absent.
+
+### Your own telemetry integrations
+
+Integrations you registered with `registerTelemetry()` still receive funcai calls when a trace plugin is set. The exception is a globally registered `OpenTelemetry` or `LangfuseVercelAiSdkIntegration`: both plugins skip those, because they would write every span twice. If your global `OpenTelemetry` uses its own tracer provider, it will not see funcai calls while a funcai trace plugin is set.
 
 <details>
 <summary><strong>Custom trace plugin</strong> — bring your own observability</summary>
@@ -895,10 +1061,11 @@ const myTrace: TracePlugin = {
     return myObservabilityWrapper(model, context);
   },
   generateOptions: (context) => ({
-    experimental_telemetry: {
-      isEnabled: true,
+    runtimeContext: { traceId: context.traceId },
+    telemetry: {
       functionId: context.feature,
-      metadata: { traceId: context.traceId },
+      includeRuntimeContext: { traceId: true },
+      integrations: [myTelemetryIntegration],
     },
   }),
   run: (context, operation) => {
@@ -933,7 +1100,7 @@ id: "classify-ticket"
 #### `model` *(required\*)* — OpenRouter model ID
 
 ```typescript
-model: "anthropic/claude-sonnet-4"
+model: "anthropic/claude-sonnet-4.6"
 model: "google/gemini-3.1-flash-lite-preview"          // cheaper, faster
 model: "google/gemini-3.5-flash"     // vision + PDF support
 ```
@@ -1113,7 +1280,7 @@ reasoning: { effort: "high" }   // xhigh | high | medium | low | minimal | none
 reasoning: { maxTokens: 4096 }
 ```
 
-Passed as `providerOptions.openrouter.reasoning` to `generateObject`. Models without reasoning support ignore it.
+Passed as `providerOptions.openrouter.reasoning` to the AI SDK. Models without reasoning support ignore it.
 
 </details>
 
@@ -1122,7 +1289,7 @@ Passed as `providerOptions.openrouter.reasoning` to `generateObject`. Models wit
 
 #### `retries` — retry count per model
 
-Exponential backoff with jitter (500ms–5s). Only retryable errors trigger retries (429, 5xx, network).
+Exponential backoff with jitter (500ms–5s). Errors the provider marks retryable are retried: 408, 409, 429, 5xx, dropped connections and timeouts. A `retry-after` header is honoured up to 60 seconds.
 
 ```typescript
 retries: 3    // 3 retries = 4 total attempts per model
@@ -1137,6 +1304,44 @@ Tried in order after the primary model exhausts all retries.
 fallback: ["openai/gpt-4o", "google/gemini-3.1-pro-preview"]
 // Primary fails → try gpt-4o (with retries) → try gemini (with retries) → AiFnError
 ```
+
+#### `timeout` — give up on a slow attempt
+
+Applies to each attempt. A timed-out attempt is retried like any other retryable failure.
+
+```typescript
+timeout: 30_000
+timeout: { totalMs: 30_000 }
+```
+
+#### `check` — judge an output before it is returned
+
+Return `false` to reject the output. The attempt counts as failed, so the same model is retried and fallback models are tried next. See [Chaining with `ai.fn`](#chaining-with-aifn).
+
+```typescript
+check: (output) => output.summary.length <= 280
+```
+
+</details>
+
+<details>
+<summary><strong>Error codes</strong> — what a failed call tells you</summary>
+
+`AiFnError.code` (and `FuncaiError.code`) names the cause of the last failure, and `.hint` says what to change.
+
+| Code | Meaning |
+|------|---------|
+| `FUNCAI_MISSING_API_KEY` | The provider has no credentials. Thrown at once, without trying fallbacks |
+| `FUNCAI_PROVIDER_AUTH_FAILED` | The provider answered 401 or 403 |
+| `FUNCAI_PROVIDER_RATE_LIMITED` | The provider answered 429 |
+| `FUNCAI_PROVIDER_UNAVAILABLE` | 5xx, 408, a dropped connection or a timeout |
+| `FUNCAI_MODEL_UNSUPPORTED_SCHEMA` | The model is unknown to the provider, or cannot produce this structured output |
+| `FUNCAI_SCHEMA_VALIDATION_FAILED` | The model answered, but not in the schema's shape |
+| `FUNCAI_OUTPUT_TRUNCATED` | The model hit its output limit. Raise `maxTokens` |
+| `FUNCAI_NO_OUTPUT` | The model returned nothing, often a content filter |
+| `FUNCAI_OUTPUT_REJECTED` | `check` rejected every output |
+| `FUNCAI_INVALID_CONTENT` | A content part is unusable, such as audio with no media type |
+| `FUNCAI_ALL_FALLBACKS_FAILED` | Every model failed for a reason not listed above |
 
 </details>
 
@@ -1154,10 +1359,11 @@ const result = await classifySentiment.detailed("The customer service was incred
     feature: "feedback-analysis",
   },
   cacheControl: { bypass: false },   // optional: bypass or override ttlSeconds
+  abortSignal: controller.signal,    // optional: cancel the call, with no retries or fallbacks
 });
 // → {
 //     output: { sentiment: "positive", confidence: 0.92 },
-//     model: "anthropic/claude-sonnet-4",
+//     model: "anthropic/claude-sonnet-4.6",
 //     usage: { inputTokens: 38, outputTokens: 12 },
 //     cost: 0.00042,              // USD — when provider reports it (e.g. OpenRouter)
 //     traceId: "req-abc-123",
@@ -1175,21 +1381,32 @@ const result = await classifySentiment.detailed("The customer service was incred
 
 | Path | Exports |
 |------|---------|
-| `funcai` | `createAiFn`, `createMemoryCache`, `AiFnError`, `definePrompt`, `createProvider`, `buildSystemPrompt`, `formatExamples`, `injectVariables`, cache types |
+| `funcai` | `createAiFn`, `createMemoryCache`, `AiFnError`, `FuncaiError`, `definePrompt`, `createProvider`, `buildSystemPrompt`, `formatExamples`, `injectVariables`, content helpers, cache and decision types |
+| `funcai/providers/openrouter` | `openrouter`, `OpenRouterModelId`, `OpenRouterDecisionModelId`, `OPENROUTER_MODELS`, model subsets |
+| `funcai/providers/cloudflare` | `cloudflareAiGateway`, `CloudflareModelId`, `CloudflareDecisionModelId`, `CLOUDFLARE_MODELS`, `CLOUDFLARE_MODEL_IDS`, Cloudflare model subsets |
+| `funcai/providers/typesafe` | `typesafe`, `TypeSafeDecisionModelId` |
 | `funcai/providers/lmstudio` | `lmstudio` |
 | `funcai/providers/ollama` | `ollama` |
-| `funcai/providers/openrouter` | `openrouter` |
-| `funcai/providers/cloudflare` | `cloudflareAiGateway`, `CloudflareModelId`, `CLOUDFLARE_MODELS`, `CLOUDFLARE_MODEL_IDS`, Cloudflare model subsets |
-| `funcai/trace/posthog` | `posthog` |
+| `funcai/trace/posthog` | `posthog`, `startPostHogTelemetry`, `createPostHogSpanProcessor` |
 | `funcai/trace/langfuse` | `langfuse`, `createLangfuseSpanProcessor`, `startLangfuseTelemetry` |
 | `funcai/test` | `track`, `unmockAll`, `isMocked`, `validateExamples` |
 
 ## Requirements
 
-- Node.js >= 20
-- zod >= 3.25.76 (peer dependency)
-- posthog-node + @posthog/ai (optional, for tracing)
-- @langfuse/tracing + @langfuse/otel + @opentelemetry/sdk-node (optional, for Langfuse tracing)
-- ESM and CJS supported
+- Node.js >= 22.12
+- `ai` 7.1.15 or later in the 7.x line, and `zod` >= 3.25.76 (peer dependencies)
+- The SDK of the provider you use (optional peers, see [Providers](#providers))
+- The packages of the trace plugin you use (optional peers, see [Tracing](#tracing))
+- ESM only. `require("funcai")` works too
+
+## Upgrading from v1
+
+- **Node.js 22.12** is the minimum, and the package is ESM only.
+- **Install `ai` and your provider's SDK** next to funcai, for example `pnpm add ai @openrouter/ai-sdk-provider`. v1 bundled all four provider SDKs.
+- **Langfuse**: move `@langfuse/tracing` and `@langfuse/otel` to 6.x and add `@langfuse/vercel-ai-sdk`.
+- **PostHog**: tracing now goes through OpenTelemetry. See [PostHog](#posthog) for the one-time setup.
+- **Custom trace plugins**: return `telemetry` and `runtimeContext` from `generateOptions`; `experimental_telemetry` is gone.
+- **Errors**: a missing API key now rejects with a `FuncaiError` before any fallback is tried. Truncated output, missing output and auth failures have their own codes.
+- **Ollama** no longer returns a placeholder object when the model replies with nothing. The call fails and funcai retries it.
 
 For internals and design decisions, see [HOW-IT-WORKS.md](./HOW-IT-WORKS.md).

@@ -2,6 +2,14 @@
 
 Use LM Studio when you want funcai to call a local OpenAI-compatible server running on your machine or LAN.
 
+## Install
+
+```bash
+pnpm add funcai ai zod @ai-sdk/openai-compatible
+```
+
+funcai does not install `@ai-sdk/openai-compatible` for you. It is an optional peer dependency, so the LM Studio provider needs it in your own `package.json`.
+
 ## Import
 
 ```ts

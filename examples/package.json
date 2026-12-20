@@ -24,6 +24,9 @@
     "cloudflare:basic": "tsx src/17-cloudflare-gateway.ts",
     "cloudflare:vision": "tsx src/18-cloudflare-gateway-vision.ts",
     "cloudflare:all": "tsx src/run.ts cloudflare:all",
+    "decide": "tsx src/19-decide.ts",
+    "decide:box": "tsx src/20-decide-box.ts",
+    "decide:chain": "tsx src/21-decide-with-fn.ts",
     "all": "tsx src/run.ts all",
     "typecheck": "tsc --noEmit"
   },
@@ -35,5 +38,6 @@
   "devDependencies": {
     "tsx": "^4.22.4",
     "typescript": "^6.0.3"
-  }
+  },
+  "packageManager": "pnpm@10.33.0"
 }

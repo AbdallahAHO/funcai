@@ -1,20 +1,37 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import type { LanguageModel } from 'ai';
-import {
-  type AiGatewayBindingSettings,
-  type AiGatewayOptions,
-  type AiGatewayReties,
-  createAiGateway,
-  parseAiGatewayOptions,
-} from 'ai-gateway-provider';
-import { createUnified } from 'ai-gateway-provider/providers/unified';
 import { FuncaiError } from '@/core/errors';
 import type { Provider } from '@/core/types';
+import type { DecisionProvider } from '@/decide/types';
+import { type CloudflareDecisionModelId, clefDecisionModel } from './decision';
 import type { CloudflareModelId } from './models';
 
-export type CloudflareAiGatewayRetries = AiGatewayReties;
-export type CloudflareAiGatewayOptions = AiGatewayOptions;
-export type CloudflareAiGatewayBinding = AiGatewayBindingSettings['binding'];
+export type CloudflareAiGatewayRetries = {
+  maxAttempts?: 1 | 2 | 3 | 4 | 5;
+  retryDelayMs?: number;
+  backoff?: 'constant' | 'linear' | 'exponential';
+};
+
+export type CloudflareAiGatewayOptions = {
+  cacheKey?: string;
+  /** Cache lifetime in seconds. */
+  cacheTtl?: number;
+  skipCache?: boolean;
+  metadata?: Record<string, number | string | boolean | null | bigint>;
+  collectLog?: boolean;
+  eventId?: string;
+  requestTimeoutMs?: number;
+  retries?: CloudflareAiGatewayRetries;
+  /** Alias of the stored BYOK key to authenticate with. */
+  byokAlias?: string;
+  /** Per-request Zero Data Retention override (Unified Billing only). */
+  zdr?: boolean;
+};
+
+/** The object returned by `env.AI.gateway(id)` in a Worker. */
+export type CloudflareAiGatewayBinding = {
+  run(data: unknown, options?: { signal?: AbortSignal }): Promise<Response>;
+};
 
 export type CloudflareAiGatewayConfig = {
   /** Cloudflare account ID. Defaults to CLOUDFLARE_ACCOUNT_ID. */
@@ -46,6 +63,10 @@ export type CloudflareAiGatewayConfig = {
 };
 
 const DEFAULT_GATEWAY_ID = 'default';
+const GATEWAY_URL = 'https://gateway.ai.cloudflare.com/v1';
+const GATEWAY_COMPAT_URL = `${GATEWAY_URL}/compat`;
+
+type GatewayFetch = typeof globalThis.fetch;
 
 function firstNonEmpty(values: Array<string | undefined>): string | undefined {
   return values.find((value): value is string => typeof value === 'string' && value.length > 0);
@@ -56,16 +77,40 @@ function readEnv(name: string): string | undefined {
   return process.env[name];
 }
 
+/** Maps Gateway options to the `cf-aig-*` request headers, leaving unset options out. */
 function gatewayOptionHeaders(options?: CloudflareAiGatewayOptions): Record<string, string> {
   if (!options) return {};
-  return Object.fromEntries(parseAiGatewayOptions(options).entries());
+
+  const asText = (value: string | number | boolean | undefined) =>
+    value === undefined ? undefined : String(value);
+  const headers: Record<string, string | undefined> = {
+    'cf-aig-cache-ttl': asText(options.cacheTtl),
+    'cf-aig-skip-cache': options.skipCache ? 'true' : undefined,
+    'cf-aig-cache-key': options.cacheKey,
+    'cf-aig-metadata': options.metadata && serializeMetadata(options.metadata),
+    'cf-aig-collect-log': asText(options.collectLog),
+    'cf-aig-event-id': options.eventId,
+    'cf-aig-request-timeout': asText(options.requestTimeoutMs),
+    'cf-aig-byok-alias': options.byokAlias,
+    'cf-aig-zdr': asText(options.zdr),
+    'cf-aig-max-attempts': asText(options.retries?.maxAttempts),
+    'cf-aig-retry-delay': asText(options.retries?.retryDelayMs),
+    'cf-aig-backoff': options.retries?.backoff,
+  };
+
+  return Object.fromEntries(
+    Object.entries(headers).filter((entry): entry is [string, string] => entry[1] !== undefined),
+  );
 }
 
-async function cloudflareGatewayFetch(
-  input: Parameters<typeof fetch>[0],
-  init?: Parameters<typeof fetch>[1],
-): Promise<Response> {
-  const response = await fetch(input, init);
+function serializeMetadata(metadata: NonNullable<CloudflareAiGatewayOptions['metadata']>): string {
+  return JSON.stringify(metadata, (_key, value) =>
+    typeof value === 'bigint' ? value.toString() : value,
+  );
+}
+
+/** Rewrites chat completions whose `message.content` is an object into the JSON text the AI SDK expects. */
+async function withObjectContentAsText(response: Response): Promise<Response> {
   const contentType = response.headers.get('content-type');
   if (!contentType?.includes('application/json')) return response;
 
@@ -113,6 +158,30 @@ async function cloudflareGatewayFetch(
     statusText: response.statusText,
     headers,
   });
+}
+
+/** Sends the request through a Workers AI Gateway binding instead of the network. */
+function bindingFetch(
+  binding: CloudflareAiGatewayBinding,
+  gatewayHeaders: Record<string, string>,
+): GatewayFetch {
+  return (input, init) =>
+    binding.run(
+      [
+        {
+          provider: 'compat',
+          endpoint: String(input).replace(`${GATEWAY_COMPAT_URL}/`, ''),
+          headers: { ...Object.fromEntries(new Headers(init?.headers)), ...gatewayHeaders },
+          query: JSON.parse(String(init?.body)),
+        },
+      ],
+      { signal: init?.signal ?? undefined },
+    );
+}
+
+/** Applies the object-content rewrite to whatever the transport returns. */
+function normalizingFetch(transport: GatewayFetch): GatewayFetch {
+  return async (input, init) => withObjectContentAsText(await transport(input, init));
 }
 
 function readConfig(config?: CloudflareAiGatewayConfig) {
@@ -177,6 +246,65 @@ function readConfig(config?: CloudflareAiGatewayConfig) {
   };
 }
 
+/** Builds the OpenAI-compatible Gateway client for the configured transport: a binding or HTTP. */
+/** Clef is served by the Workers AI REST API, which a Gateway binding cannot reach. */
+function readClefConfig(config?: CloudflareAiGatewayConfig) {
+  const resolved = readConfig(config);
+  if (resolved.kind === 'binding') {
+    throw new FuncaiError(
+      'Cloudflare decision models need account credentials. Pass cloudflareAiGateway({ accountId, apiKey }) for ai.decide; a Gateway binding only serves ai.fn.',
+      { code: 'FUNCAI_MISSING_API_KEY' },
+    );
+  }
+
+  const headers: Record<string, string> = resolved.apiKey
+    ? { authorization: `Bearer ${resolved.apiKey}` }
+    : {
+        'X-Auth-Email': resolved.email as string,
+        'X-Auth-Key': resolved.globalApiKey as string,
+      };
+
+  return { accountId: resolved.accountId, headers };
+}
+
+function createGatewayModel(
+  config?: CloudflareAiGatewayConfig,
+): (modelId: string) => LanguageModel {
+  const resolved = readConfig(config);
+  const gatewayHeaders = gatewayOptionHeaders(config?.gatewayOptions);
+  const shared = {
+    name: 'Cloudflare AI Gateway',
+    supportsStructuredOutputs: true,
+    ...(config?.queryParams && { queryParams: config.queryParams }),
+  };
+
+  if (resolved.kind === 'binding') {
+    const viaBinding = createOpenAICompatible({
+      ...shared,
+      baseURL: GATEWAY_COMPAT_URL,
+      apiKey: config?.providerApiKey,
+      ...(config?.headers && { headers: config.headers }),
+      fetch: normalizingFetch(bindingFetch(resolved.binding, gatewayHeaders)),
+    });
+    return (modelId) => viaBinding(modelId) as LanguageModel;
+  }
+
+  const authHeaders: Record<string, string> = resolved.apiKey
+    ? { 'cf-aig-authorization': `Bearer ${resolved.apiKey}` }
+    : {
+        'X-Auth-Email': resolved.email as string,
+        'X-Auth-Key': resolved.globalApiKey as string,
+      };
+  const viaHttp = createOpenAICompatible({
+    ...shared,
+    baseURL: `${GATEWAY_URL}/${resolved.accountId}/${resolved.gatewayId}/compat`,
+    apiKey: config?.providerApiKey ?? resolved.apiKey,
+    headers: { ...authHeaders, ...gatewayHeaders, ...config?.headers },
+    fetch: normalizingFetch((input, init) => fetch(input, init)),
+  });
+  return (modelId) => viaHttp(modelId) as LanguageModel;
+}
+
 /**
  * Converts Workers AI model IDs into the Cloudflare AI Gateway Unified API
  * model shape while keeping the public funcai model type strict.
@@ -209,64 +337,15 @@ export function toCloudflareGatewayModelId(modelId: string): string {
  */
 export function cloudflareAiGateway(
   config?: CloudflareAiGatewayConfig,
-): Provider<CloudflareModelId> {
-  let gateway: ReturnType<typeof createAiGateway> | null = null;
-  let unified: ReturnType<typeof createUnified> | null = null;
-  let compatible: ReturnType<typeof createOpenAICompatible> | null = null;
+): Provider<CloudflareModelId> & DecisionProvider<CloudflareDecisionModelId> {
+  let gatewayModel: ((modelId: string) => LanguageModel) | null = null;
 
   return {
     id: 'cloudflare-ai-gateway',
     model: ({ modelId }): LanguageModel => {
-      if (!compatible && (!gateway || !unified)) {
-        const resolved = readConfig(config);
-
-        if (resolved.kind !== 'binding') {
-          const authHeaders: Record<string, string> = resolved.apiKey
-            ? { 'cf-aig-authorization': `Bearer ${resolved.apiKey}` }
-            : {
-                'X-Auth-Email': resolved.email as string,
-                'X-Auth-Key': resolved.globalApiKey as string,
-              };
-
-          const apiProvider = createOpenAICompatible({
-            baseURL: `https://gateway.ai.cloudflare.com/v1/${resolved.accountId}/${resolved.gatewayId}/compat`,
-            name: 'Cloudflare AI Gateway',
-            apiKey: config?.providerApiKey ?? resolved.apiKey,
-            supportsStructuredOutputs: true,
-            headers: {
-              ...authHeaders,
-              ...gatewayOptionHeaders(config?.gatewayOptions),
-              ...config?.headers,
-            },
-            fetch: cloudflareGatewayFetch,
-            ...(config?.queryParams && { queryParams: config.queryParams }),
-          });
-          compatible = apiProvider;
-          return apiProvider(toCloudflareGatewayModelId(modelId)) as LanguageModel;
-        }
-
-        gateway = createAiGateway({
-          binding: resolved.binding,
-          ...(config?.gatewayOptions && { options: config.gatewayOptions }),
-        });
-        unified = createUnified({
-          apiKey: config?.providerApiKey,
-          supportsStructuredOutputs: true,
-          ...(config?.headers && { headers: config.headers }),
-          ...(config?.queryParams && { queryParams: config.queryParams }),
-        });
-      }
-
-      if (compatible) {
-        const apiProvider = compatible;
-        return apiProvider(toCloudflareGatewayModelId(modelId)) as LanguageModel;
-      }
-
-      if (!gateway || !unified) {
-        throw new Error('Cloudflare AI Gateway provider failed to initialize.');
-      }
-
-      return gateway(unified(toCloudflareGatewayModelId(modelId))) as LanguageModel;
+      gatewayModel ??= createGatewayModel(config);
+      return gatewayModel(toCloudflareGatewayModelId(modelId));
     },
+    decisionModel: ({ modelId }) => clefDecisionModel(modelId, readClefConfig(config)),
   };
 }

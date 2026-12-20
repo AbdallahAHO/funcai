@@ -1,5 +1,19 @@
-import type { LanguageModel, ProviderMetadata, TelemetrySettings } from 'ai';
+import type {
+  JSONValue,
+  LanguageModel,
+  ProviderMetadata,
+  TelemetryOptions,
+  TimeoutConfiguration,
+  ToolSet,
+} from 'ai';
 import type { z } from 'zod';
+import type {
+  AiDecide,
+  DecideConfig,
+  DecisionAnswers,
+  DecisionProvider,
+  DecisionQuestions,
+} from '@/decide/types';
 import type {
   CacheControl,
   CacheMetadata,
@@ -12,11 +26,14 @@ import type {
 // Provider
 // ---------------------------------------------------------------------------
 
+/** Provider-specific call options, keyed by provider name; values must be JSON-serializable. */
+export type ProviderOptions = Record<string, Record<string, JSONValue | undefined>>;
+
 export type Provider<TModelId extends string = string> = {
   id?: string;
   model: (config: { modelId: string }) => LanguageModel;
   buildGenerateOptions?: (config: { reasoning?: ReasoningConfig }) => {
-    providerOptions?: Record<string, Record<string, unknown>>;
+    providerOptions?: ProviderOptions;
   };
   /** Phantom field for model ID type propagation — never set at runtime */
   __modelId?: TModelId;
@@ -38,11 +55,18 @@ export type TraceContext = {
 };
 
 export type TraceGenerateOptions = {
-  experimental_telemetry?: TelemetrySettings;
+  telemetry?: TelemetryOptions;
+  /** Values exposed to telemetry integrations; include keys via `telemetry.includeRuntimeContext`. */
+  runtimeContext?: Record<string, unknown>;
 };
 
 export type TracePlugin = {
+  /** Receives the provider's `LanguageModelV4` and returns the model `ai.fn` calls. */
   wrap?: (model: LanguageModel, context: TraceContext) => LanguageModel;
+  /**
+   * Integrations returned in `telemetry.integrations` replace the ones registered with
+   * `registerTelemetry` for that call; the built-in plugins append the registered ones themselves.
+   */
   generateOptions?: (context: TraceContext) => TraceGenerateOptions;
   run?: <T>(context: TraceContext, operation: () => Promise<T>) => Promise<T>;
 };
@@ -74,7 +98,12 @@ export type PromptInput<TModelId extends string> = {
 export type TextPart = { type: 'text'; text: string };
 export type BinaryData = Uint8Array | ArrayBuffer;
 export type ImagePart = { type: 'image'; image: string | URL | BinaryData };
-export type AudioPart = { type: 'audio'; audio: BinaryData | string };
+export type AudioPart = {
+  type: 'audio';
+  audio: BinaryData | string;
+  /** Full IANA media type such as `audio/mpeg`; needed when it cannot be read from the data. */
+  mediaType?: string;
+};
 export type FilePart = {
   type: 'file';
   data: string | URL | BinaryData;
@@ -115,6 +144,8 @@ export type CallOptions = {
   sessionId?: string;
   properties?: Record<string, unknown>;
   cacheControl?: CacheControl;
+  /** Cancels the call: the running attempt is aborted and no retry or fallback follows. */
+  abortSignal?: AbortSignal;
 };
 
 // ---------------------------------------------------------------------------
@@ -182,8 +213,14 @@ export type FnConfig<
   retries?: number;
   fallback?: TModelId[];
 
+  /** Time limit in milliseconds (or `{ totalMs, stepMs }`) applied to each attempt separately. */
+  timeout?: TimeoutConfiguration<ToolSet>;
+
   // Opt-in result caching
   cache?: FnCacheConfig;
+
+  /** Judges an output before it is returned; `false` rejects it and counts as a failed attempt. */
+  check?: (output: z.infer<TSchema>, input: TInput) => boolean | Promise<boolean>;
 
   // Post-processing
   transform?: (output: z.infer<TSchema>, input: TInput) => TOutput | Promise<TOutput>;
@@ -213,8 +250,13 @@ export type AiFn<TInput, TOutput> = {
 // Factory config
 // ---------------------------------------------------------------------------
 
-export type CreateAiFnConfig<P extends Provider> = {
+export type CreateAiFnConfig<
+  P extends Provider,
+  D extends DecisionProvider | undefined = undefined,
+> = {
   provider: P;
+  /** Serves `ai.decide` when the main provider has no decision models, or should not be used for them. */
+  decisionProvider?: D;
   trace?: TracePlugin;
   retries?: number;
   cache?: CacheProvider;
@@ -225,8 +267,15 @@ export type CreateAiFnConfig<P extends Provider> = {
 // Instance
 // ---------------------------------------------------------------------------
 
-export type AiFnInstance<TModelId extends string> = {
+export type AiFnInstance<TModelId extends string, TDecisionModelId extends string = string> = {
   definePrompt: (config: PromptInput<TModelId>) => PromptConfig;
+  decide: <
+    const TQuestions extends DecisionQuestions,
+    TInput = string,
+    TOutput = DecisionAnswers<TQuestions>,
+  >(
+    config: DecideConfig<TQuestions, TInput, TOutput, TDecisionModelId>,
+  ) => AiDecide<TInput, TOutput>;
   fn: <TSchema extends z.ZodType, TInput = string, TOutput = z.infer<TSchema>>(
     config: FnConfig<TSchema, TInput, TOutput, TModelId>,
   ) => AiFn<TInput, TOutput>;

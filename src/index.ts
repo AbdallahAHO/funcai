@@ -37,12 +37,27 @@ export type {
   PromptConfig,
   PromptInput,
   Provider,
+  ProviderOptions,
   ReasoningConfig,
   TextPart,
   TraceContext,
   TraceGenerateOptions,
   TracePlugin,
 } from './core/types';
+// Decisions
+export type {
+  AiDecide,
+  DecideConfig,
+  DecisionAnswers,
+  DecisionDetailedResult,
+  DecisionModel,
+  DecisionModelIdOf,
+  DecisionProvider,
+  DecisionQuestion,
+  DecisionQuestions,
+  DecisionState,
+  DecisionStatePart,
+} from './decide/types';
 export { buildSystemPrompt } from './prompt/build';
 // Prompt
 export { definePrompt } from './prompt/define';

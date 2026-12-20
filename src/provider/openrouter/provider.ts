@@ -2,6 +2,8 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import type { LanguageModel } from 'ai';
 import { FuncaiError } from '@/core/errors';
 import type { Provider } from '@/core/types';
+import type { DecisionProvider } from '@/decide/types';
+import { type OpenRouterDecisionModelId, openRouterDecisionModel } from './decision';
 import type { OpenRouterModelId } from './models';
 
 type OpenRouterConfig = {
@@ -10,9 +12,11 @@ type OpenRouterConfig = {
   headers?: Record<string, string>;
   /** Extra body fields merged into every request */
   extraBody?: Record<string, unknown>;
+  /** Custom fetch implementation, e.g. for proxies or tests */
+  fetch?: typeof globalThis.fetch;
   /**
    * Enable response healing plugin — auto-repairs malformed JSON responses.
-   * Only applies to non-streaming calls (generateObject), which is all aifn uses.
+   * Only applies to non-streaming calls, which is all funcai makes.
    * @default true
    * @see https://openrouter.ai/docs/guides/features/plugins/response-healing
    */
@@ -51,8 +55,21 @@ function readEnv(name: string): string | undefined {
  * });
  * ```
  */
-export function openrouter(config?: OpenRouterConfig): Provider<OpenRouterModelId> {
+export function openrouter(
+  config?: OpenRouterConfig,
+): Provider<OpenRouterModelId> & DecisionProvider<OpenRouterDecisionModelId> {
   let instance: ReturnType<typeof createOpenRouter> | null = null;
+
+  const requireApiKey = (): string => {
+    const apiKey = config?.apiKey ?? readEnv('OPENROUTER_API_KEY');
+    if (!apiKey) {
+      throw new FuncaiError(
+        'OPENROUTER_API_KEY is required. Pass it via openrouter({ apiKey }) or set the environment variable.',
+        { code: 'FUNCAI_MISSING_API_KEY' },
+      );
+    }
+    return apiKey;
+  };
 
   // Per-model settings applied to every .chat() call
   const modelSettings: Parameters<ReturnType<typeof createOpenRouter>['chat']>[1] = {};
@@ -81,20 +98,20 @@ export function openrouter(config?: OpenRouterConfig): Provider<OpenRouterModelI
         : {},
     model: ({ modelId }): LanguageModel => {
       if (!instance) {
-        const apiKey = config?.apiKey ?? readEnv('OPENROUTER_API_KEY');
-        if (!apiKey) {
-          throw new FuncaiError(
-            'OPENROUTER_API_KEY is required. Pass it via openrouter({ apiKey }) or set the environment variable.',
-            { code: 'FUNCAI_MISSING_API_KEY' },
-          );
-        }
         instance = createOpenRouter({
-          apiKey,
+          apiKey: requireApiKey(),
           ...(config?.headers && { headers: config.headers }),
           ...(config?.extraBody && { extraBody: config.extraBody }),
+          ...(config?.fetch && { fetch: config.fetch }),
         });
       }
       return instance.chat(modelId, modelSettings);
     },
+    decisionModel: ({ modelId }) =>
+      openRouterDecisionModel(modelId, {
+        apiKey: requireApiKey(),
+        ...(config?.headers && { headers: config.headers }),
+        ...(config?.fetch && { fetch: config.fetch }),
+      }),
   };
 }

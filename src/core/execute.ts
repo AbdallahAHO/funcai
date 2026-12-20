@@ -1,7 +1,18 @@
-import type { LanguageModel, ModelMessage, ProviderMetadata, TelemetrySettings } from 'ai';
-import { generateObject } from 'ai';
+import type {
+  FinishReason,
+  LanguageModel,
+  ModelMessage,
+  ProviderMetadata,
+  FilePart as SdkFilePart,
+  TextPart as SdkTextPart,
+  TelemetryOptions,
+  TimeoutConfiguration,
+  ToolSet,
+} from 'ai';
+import { generateText, NoOutputGeneratedError, Output } from 'ai';
 import type { z } from 'zod';
-import type { ContentPart, Message } from './types';
+import { resolveAudioMediaType, resolveImageMediaType } from '@/content/parts';
+import type { ContentPart, Message, ProviderOptions } from './types';
 
 type ExecuteOptions<TSchema extends z.ZodType> = {
   model: LanguageModel;
@@ -11,8 +22,11 @@ type ExecuteOptions<TSchema extends z.ZodType> = {
   schema: TSchema;
   temperature?: number;
   maxTokens?: number;
-  providerOptions?: Record<string, Record<string, unknown>>;
-  experimental_telemetry?: TelemetrySettings;
+  timeout?: TimeoutConfiguration<ToolSet>;
+  abortSignal?: AbortSignal;
+  providerOptions?: ProviderOptions;
+  telemetry?: TelemetryOptions;
+  runtimeContext?: Record<string, unknown>;
 };
 
 type ExecuteResult<T> = {
@@ -21,71 +35,81 @@ type ExecuteResult<T> = {
   providerMetadata?: ProviderMetadata;
 };
 
+/** Converts a funcai content part to the AI SDK's text or file part. */
+function toSdkPart(part: ContentPart): SdkTextPart | SdkFilePart {
+  switch (part.type) {
+    case 'image':
+      return { type: 'file', data: part.image, mediaType: resolveImageMediaType(part) };
+    case 'audio':
+      return { type: 'file', data: part.audio, mediaType: resolveAudioMediaType(part) };
+    default:
+      return part;
+  }
+}
+
+const toSdkContent = (content: string | ContentPart[]) =>
+  typeof content === 'string' ? content : content.map(toSdkPart);
+
 /**
  * Converts our Message type to AI SDK's ModelMessage format.
  */
-function toSdkMessage(msg: {
-  role: 'user' | 'assistant';
-  content: string | ContentPart[];
-}): ModelMessage {
-  if (msg.role === 'user') {
-    return { role: 'user', content: msg.content } as ModelMessage;
+function toSdkMessage({ role, content }: Message): ModelMessage {
+  return role === 'user'
+    ? { role: 'user', content: toSdkContent(content) }
+    : { role: 'assistant', content: toSdkContent(content) };
+}
+
+/** Reads the parsed output; when the SDK has none, rethrows with the finish reason attached. */
+function readOutput<T>(result: {
+  readonly output: unknown;
+  finalStep: { finishReason: FinishReason };
+}): T {
+  try {
+    return result.output as T;
+  } catch (error) {
+    if (!NoOutputGeneratedError.isInstance(error)) throw error;
+    throw Object.assign(error, { finishReason: result.finalStep.finishReason });
   }
-  return { role: 'assistant', content: msg.content } as ModelMessage;
 }
 
 /**
- * Assembles the message chain and calls AI SDK's `generateObject`.
+ * Assembles the message chain and calls AI SDK's `generateText` with an object output.
  *
  * Message ordering:
- *   1. System prompt (injected via `system` param)
+ *   1. System prompt (injected via `instructions` param)
  *   2. messages chain (if provided)
  *   3. Final user message (from `input:` function)
  */
 export async function execute<TSchema extends z.ZodType>(
   options: ExecuteOptions<TSchema>,
 ): Promise<ExecuteResult<z.output<TSchema>>> {
-  const {
+  const { model, systemPrompt, userContent, messages = [], schema } = options;
+
+  const sdkMessages = [...messages, { role: 'user' as const, content: userContent }].map(
+    toSdkMessage,
+  );
+
+  const result = await generateText({
     model,
-    systemPrompt,
-    userContent,
-    messages = [],
-    schema,
-    temperature,
-    maxTokens,
-  } = options;
-
-  // Build the messages array for AI SDK
-  const sdkMessages: ModelMessage[] = [];
-
-  // Add message chain
-  for (const msg of messages) {
-    sdkMessages.push(toSdkMessage(msg));
-  }
-
-  // Add final user message
-  sdkMessages.push(toSdkMessage({ role: 'user', content: userContent }));
-
-  const result = await generateObject<TSchema, 'object', z.output<TSchema>>({
-    model,
-    system: systemPrompt,
+    instructions: systemPrompt,
     messages: sdkMessages,
-    schema,
-    temperature,
-    maxOutputTokens: maxTokens,
+    output: Output.object({ schema }),
+    temperature: options.temperature,
+    maxOutputTokens: options.maxTokens,
     maxRetries: 0,
-    ...(options.providerOptions && { providerOptions: options.providerOptions as never }),
-    ...(options.experimental_telemetry && {
-      experimental_telemetry: options.experimental_telemetry,
-    }),
+    timeout: options.timeout,
+    abortSignal: options.abortSignal,
+    ...(options.providerOptions && { providerOptions: options.providerOptions }),
+    ...(options.telemetry && { telemetry: options.telemetry }),
+    ...(options.runtimeContext && { runtimeContext: options.runtimeContext }),
   });
 
   return {
-    output: result.object,
+    output: readOutput<z.output<TSchema>>(result),
     usage: {
       inputTokens: result.usage.inputTokens ?? 0,
       outputTokens: result.usage.outputTokens ?? 0,
     },
-    providerMetadata: result.providerMetadata ?? undefined,
+    providerMetadata: result.finalStep.providerMetadata ?? undefined,
   };
 }

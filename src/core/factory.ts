@@ -1,4 +1,12 @@
 import type { z } from 'zod';
+import { createDecide } from '@/decide/decide';
+import type {
+  AiDecide,
+  DecideConfig,
+  DecisionAnswers,
+  DecisionProvider,
+  DecisionQuestions,
+} from '@/decide/types';
 import { definePrompt } from '@/prompt/define';
 import { injectVariables } from '@/prompt/format';
 import { createFn } from './fn';
@@ -15,6 +23,10 @@ import type {
 
 const DEFAULT_RETRIES = 2;
 
+/** Decision model ids come from `decisionProvider` when set, else from a provider that serves both. */
+type DecisionModelIdFor<P, D> =
+  D extends DecisionProvider<infer M> ? M : P extends DecisionProvider<infer M> ? M : string;
+
 /**
  * Factory that creates a typed AI function instance bound to a provider and trace config.
  *
@@ -27,10 +39,13 @@ const DEFAULT_RETRIES = 2;
  * });
  * ```
  */
-export function createAiFn<P extends Provider>(
-  config: CreateAiFnConfig<P>,
-): AiFnInstance<ModelIdOf<P>> {
+export function createAiFn<P extends Provider, D extends DecisionProvider | undefined = undefined>(
+  config: CreateAiFnConfig<P, D>,
+): AiFnInstance<ModelIdOf<P>, DecisionModelIdFor<P, D>> {
   type TModelId = ModelIdOf<P>;
+  type TDecisionModelId = DecisionModelIdFor<P, D>;
+
+  const decisionProvider: Partial<DecisionProvider> = config.decisionProvider ?? config.provider;
 
   const context = {
     provider: config.provider,
@@ -46,6 +61,19 @@ export function createAiFn<P extends Provider>(
     fn: <TSchema extends z.ZodType, TInput = string, TOutput = z.infer<TSchema>>(
       fnConfig: FnConfig<TSchema, TInput, TOutput, TModelId>,
     ): AiFn<TInput, TOutput> => createFn(fnConfig, context),
+
+    decide: <
+      const TQuestions extends DecisionQuestions,
+      TInput = string,
+      TOutput = DecisionAnswers<TQuestions>,
+    >(
+      decideConfig: DecideConfig<TQuestions, TInput, TOutput, TDecisionModelId>,
+    ): AiDecide<TInput, TOutput> =>
+      createDecide(decideConfig, {
+        provider: decisionProvider,
+        trace: config.trace,
+        defaultRetries: context.defaultRetries,
+      }),
 
     injectVariables,
   };

@@ -32,10 +32,23 @@ function smokeConsumer(label: string, zodSpec: string): void {
 
   try {
     writeFileSync(join(tempDir, 'package.json'), '{"type":"module","private":true}\n');
-    pnpm(['add', tarball, zodSpec, 'typescript', '@types/node', '--ignore-scripts'], {
-      cwd: tempDir,
-      stdio: 'pipe',
-    });
+    // Only the OpenRouter SDK is installed, so an entry that reaches for another provider fails here.
+    pnpm(
+      [
+        'add',
+        tarball,
+        'ai',
+        '@openrouter/ai-sdk-provider',
+        zodSpec,
+        'typescript',
+        '@types/node',
+        '--ignore-scripts',
+      ],
+      {
+        cwd: tempDir,
+        stdio: 'pipe',
+      },
+    );
 
     writeFileSync(
       join(tempDir, 'esm.mjs'),
