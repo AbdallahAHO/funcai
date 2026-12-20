@@ -78,6 +78,7 @@
     "update:models": "tsx scripts/update-openrouter-models.ts",
     "update:cloudflare-models": "tsx scripts/update-cloudflare-models.ts",
     "langfuse:setup": "tsx scripts/setup-langfuse-models.ts",
+    "evals": "tsx evals/cli.ts",
     "prepare": "husky"
   },
   "peerDependencies": {
@@ -146,6 +147,7 @@
     "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@langfuse/client": "^6.2.0",
     "@langfuse/otel": "^6.2.0",
     "@langfuse/tracing": "^6.2.0",
     "@langfuse/vercel-ai-sdk": "^6.2.0",

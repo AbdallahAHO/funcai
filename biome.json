@@ -8,6 +8,7 @@
       "!**/coverage",
       "!**/.changeset",
       "!**/.pnpm-store",
+      "!**/evals/.results",
       "!**/*.md",
       "!**/*.yml",
       "!**/*.yaml"

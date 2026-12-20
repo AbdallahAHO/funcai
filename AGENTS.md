@@ -17,6 +17,16 @@ The Cloudflare script scrapes the Workers AI docs, so a docs redesign shows up a
 
 Model IDs hardcoded in `src/cli/scaffold/` are type-checked against the OpenRouter registry. When a refresh fails typecheck there, the model was retired upstream: replace it in the scaffold, examples, docs and e2e tests together.
 
+## Evals
+
+`evals/` holds labelled cases that rank models; `evals/README.md` covers running and adding to them. `pnpm evals sync`, `run` and `dashboard` need the `LANGFUSE_*` variables, and `run` also needs `OPENROUTER_API_KEY`.
+
+- `evals/suites/` is the source. Change a case there and run `pnpm evals sync`; an item edited in Langfuse is overwritten.
+- Langfuse score configs cannot be edited. A score whose meaning changes gets a new name in `SCORE_CONFIGS` (`evals/core/sync.ts`).
+- The Arabic OCR images are rendered from `documents.ts` by `render.ts`. Change the record, render, commit the image.
+- Every funcai call in a run joins its experiment item's trace through the stock Langfuse plugin, so a break in that plugin shows up as traces without model calls.
+- Only the unit tests in `tests/unit/evals` run in the gate. No CI job calls a model for evals.
+
 ## Pull requests
 
 - The PR title is linted as a Conventional Commit and becomes the squash commit, which decides the release.
