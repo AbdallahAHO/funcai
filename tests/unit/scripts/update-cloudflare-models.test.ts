@@ -74,6 +74,18 @@ describe('update-cloudflare-models parsing', () => {
     expect(models.get('hermes-2-pro-mistral-7b')).toBe('@hf/nousresearch/hermes-2-pro-mistral-7b');
   });
 
+  it('extracts JSON Mode model IDs from a dash-bulleted supported-models list', () => {
+    const models = extractJsonModeModels(`
+## Supported Models
+
+- [@cf/meta/llama-3.3-70b-instruct-fp8-fast](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/)
+`);
+
+    expect(models.get('llama-3.3-70b-instruct-fp8-fast')).toBe(
+      '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    );
+  });
+
   it('supports current and legacy task-line shapes', () => {
     expect(extractTaskLine(currentDocsModelPage)).toEqual({
       task: 'Text Generation',
@@ -90,6 +102,16 @@ describe('update-cloudflare-models parsing', () => {
     expect(hasModelInfoFlag(currentDocsModelPage, 'Reasoning')).toBe(true);
     expect(hasStructuredOutputEvidence(currentDocsModelPage)).toBe(true);
     expect(hasStructuredOutputEvidence(legacyModelPage)).toBe(true);
+  });
+
+  it('reads structured-output evidence when the parameter type is an HTML code tag', () => {
+    const page = `▶response\\_format
+
+<code>one of</code>Specifies the format the model must output.
+`;
+
+    expect(hasStructuredOutputEvidence(page)).toBe(true);
+    expect(hasStructuredOutputEvidence('▶response\\_format{}\n\n<code>object</code>')).toBe(false);
   });
 
   it('parses current model pages into registry entries', () => {
