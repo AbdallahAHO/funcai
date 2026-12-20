@@ -72,7 +72,7 @@ export function extractJsonModeModels(page: string): Map<string, string> {
   const models = new Map<string, string>();
   const supportedModels = page.match(/## Supported Models[\s\S]*?(?=\n## |\n```json|$)/)?.[0] ?? '';
   const linkPattern =
-    /\*\s+\[(@[a-z0-9-]+\/[^\]]+)]\(https:\/\/developers\.cloudflare\.com\/workers-ai\/models\/([^/)]+)\//g;
+    /[*-]\s+\[(@[a-z0-9-]+\/[^\]]+)]\(https:\/\/developers\.cloudflare\.com\/workers-ai\/models\/([^/)]+)\//g;
 
   for (const match of supportedModels.matchAll(linkPattern)) {
     const modelId = match[1];
@@ -123,7 +123,9 @@ export function hasStructuredOutputEvidence(page: string): boolean {
   return (
     /guided\\?_json/i.test(page) ||
     /structured outputs?/i.test(page) ||
-    /▶response\\?_format\s*\n\s*`one of`Specifies the format the model must output/i.test(page) ||
+    /▶response\\?_format\s*\n\s*(?:`one of`|<code>one of<\/code>)Specifies the format the model must output/i.test(
+      page,
+    ) ||
     /JSON schema that should be fulfilled for the response/i.test(page)
   );
 }
