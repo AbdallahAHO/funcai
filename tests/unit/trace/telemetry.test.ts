@@ -66,6 +66,9 @@ describe('startSpanProcessorTelemetry', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    // The global tracer provider is set once; clearing it lets the next start register its own.
+    trace.disable();
+    metrics.disable();
   });
 
   it('exports spans through the processor, starts no metrics pipeline, and flushes on shutdown', async () => {
@@ -97,6 +100,64 @@ describe('startSpanProcessorTelemetry', () => {
     const telemetry = startSpanProcessorTelemetry({ spanProcessor, installHint: 'unused' });
 
     expect(metrics.getMeterProvider().constructor.name).toBe('MeterProvider');
+    await telemetry.shutdown();
+  });
+
+  const resourceOfProbeSpan = (): Record<string, unknown> => {
+    spanProcessor.onEnd.mockClear();
+    trace.getTracer('unit').startSpan('probe').end();
+    return spanProcessor.onEnd.mock.calls[0]?.[0].resource.attributes;
+  };
+
+  it('keeps host, user and command line off every span', async () => {
+    vi.stubEnv('OTEL_NODE_RESOURCE_DETECTORS', '');
+    const telemetry = startSpanProcessorTelemetry({ spanProcessor, installHint: 'unused' });
+
+    const leaked = Object.keys(resourceOfProbeSpan()).filter((key) =>
+      /^(host|process|os)\./.test(key),
+    );
+
+    expect(leaked).toEqual([]);
+    await telemetry.shutdown();
+  });
+
+  it('names the service funcai instead of the path to node', async () => {
+    vi.stubEnv('OTEL_SERVICE_NAME', '');
+    const telemetry = startSpanProcessorTelemetry({ spanProcessor, installHint: 'unused' });
+
+    expect(resourceOfProbeSpan()['service.name']).toBe('funcai');
+    await telemetry.shutdown();
+  });
+
+  it('uses the service name the app passed', async () => {
+    vi.stubEnv('OTEL_SERVICE_NAME', '');
+    const telemetry = startSpanProcessorTelemetry({
+      spanProcessor,
+      serviceName: 'billing-api',
+      installHint: 'unused',
+    });
+
+    expect(resourceOfProbeSpan()['service.name']).toBe('billing-api');
+    await telemetry.shutdown();
+  });
+
+  it('uses OTEL_SERVICE_NAME when the app passed no name', async () => {
+    vi.stubEnv('OTEL_SERVICE_NAME', 'from-env');
+    const telemetry = startSpanProcessorTelemetry({ spanProcessor, installHint: 'unused' });
+
+    expect(resourceOfProbeSpan()['service.name']).toBe('from-env');
+    await telemetry.shutdown();
+  });
+
+  it('still detects host and process when the app names the detectors', async () => {
+    vi.stubEnv('OTEL_NODE_RESOURCE_DETECTORS', 'host,process');
+    const telemetry = startSpanProcessorTelemetry({ spanProcessor, installHint: 'unused' });
+
+    trace.getTracer('unit').startSpan('probe').end();
+    const { resource } = spanProcessor.onEnd.mock.calls.at(-1)?.[0] ?? {};
+    await resource.waitForAsyncAttributes?.();
+
+    expect(Object.keys(resource.attributes)).toContain('host.name');
     await telemetry.shutdown();
   });
 });

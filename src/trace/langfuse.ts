@@ -67,6 +67,7 @@ type LangfuseTracing = {
     options?: Record<string, unknown>,
   ) => Promise<T>;
   createTraceId: (seed?: string) => Promise<string>;
+  getActiveTraceId: () => string | undefined;
 };
 
 type LangfuseAiSdkIntegration = {
@@ -218,7 +219,7 @@ function buildResultMetadata(result: unknown): Record<string, unknown> {
     inputTokens !== undefined && outputTokens !== undefined
       ? inputTokens + outputTokens
       : undefined;
-  const costUsd = extractOpenRouterCost(result.providerMetadata);
+  const costUsd = toNumber(result.cost) ?? extractOpenRouterCost(result.providerMetadata);
   const upstreamInferenceCostUsd = extractOpenRouterUpstreamCost(result.providerMetadata);
 
   return {
@@ -235,6 +236,26 @@ function buildResultMetadata(result: unknown): Record<string, unknown> {
   };
 }
 
+/** Token and cost fields Langfuse reads on a generation, taken from a decision's result. */
+function buildGenerationDetails(result: unknown): Record<string, unknown> {
+  if (!isRecord(result)) return {};
+
+  const usage = isRecord(result.usage) ? result.usage : undefined;
+  const input = toNumber(usage?.inputTokens);
+  const output = toNumber(usage?.outputTokens);
+  const total = toNumber(result.cost) ?? extractOpenRouterCost(result.providerMetadata);
+
+  return {
+    ...((input !== undefined || output !== undefined) && {
+      usageDetails: {
+        ...(input !== undefined && { input }),
+        ...(output !== undefined && { output }),
+      },
+    }),
+    ...(total !== undefined && { costDetails: { total } }),
+  };
+}
+
 function getResultOutput(result: unknown): unknown {
   return isRecord(result) && 'output' in result ? result.output : undefined;
 }
@@ -245,7 +266,9 @@ function getResultOutput(result: unknown): unknown {
  * Attaches Langfuse's AI SDK integration to each call and propagates Langfuse
  * metadata before the model call so user, session, tags, and custom properties
  * attach to generated spans. The plugin creates a parent Langfuse chain for the full funcai call
- * and lets AI SDK spans capture the model request underneath it.
+ * and lets AI SDK spans capture the model request underneath it. A call made inside an active
+ * trace joins that trace; otherwise it starts its own, under `traceId` when that is a Langfuse id.
+ * An `ai.decide` call is recorded as a generation with its input, tokens and cost.
  *
  * Integrations the app registered with `registerTelemetry` still receive each call, except a
  * global `OpenTelemetry` or `LangfuseVercelAiSdkIntegration`, which would emit the same spans twice.
@@ -290,16 +313,27 @@ export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
       };
     },
     run: async (context, operation) => {
-      const { createTraceId, propagateAttributes, startActiveObservation } =
+      const { createTraceId, getActiveTraceId, propagateAttributes, startActiveObservation } =
         requireOptionalPeer<LangfuseTracing>('@langfuse/tracing', INSTALL_HINT);
-      const langfuseTraceId = isLangfuseTraceId(context.traceId)
-        ? context.traceId
-        : await createTraceId(context.traceId);
+      const activeTraceId = getActiveTraceId();
+      const requestedTraceId = isLangfuseTraceId(context.traceId) ? context.traceId : undefined;
+      // A call made inside a trace joins it, unless the caller named a different trace.
+      const joinsActiveTrace =
+        activeTraceId !== undefined &&
+        (requestedTraceId === undefined || requestedTraceId === activeTraceId);
+      const langfuseTraceId = joinsActiveTrace
+        ? activeTraceId
+        : (requestedTraceId ?? (await createTraceId(context.traceId)));
       const metadata = buildMetadata(context, config, langfuseTraceId);
+      // A decision has no AI SDK span, so this observation is the one that carries its model and usage.
+      const isDecision = context.kind === 'decision';
+      const recordsInput =
+        isDecision && config.recordInputs !== false && context.input !== undefined;
 
       return propagateAttributes(
         {
-          traceName: context.feature,
+          // The trace this call joins already has a name.
+          ...(!joinsActiveTrace && { traceName: context.feature }),
           ...(context.userId && { userId: context.userId }),
           ...(context.sessionId && { sessionId: context.sessionId }),
           ...(config.tags && { tags: config.tags }),
@@ -311,7 +345,11 @@ export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
           startActiveObservation(
             context.feature,
             async (observation) => {
-              observation.update?.({ model: context.model, metadata });
+              observation.update?.({
+                model: context.model,
+                metadata,
+                ...(recordsInput && { input: context.input }),
+              });
 
               try {
                 const result = await operation();
@@ -319,6 +357,7 @@ export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
                 observation.update?.({
                   model: context.model,
                   ...(config.recordOutputs !== false && { output: getResultOutput(result) }),
+                  ...(isDecision && buildGenerationDetails(result)),
                   metadata: { ...metadata, ...buildResultMetadata(result) },
                 });
 
@@ -333,12 +372,14 @@ export function langfuse(config: LangfuseTraceConfig = {}): TracePlugin {
               }
             },
             {
-              asType: 'chain',
-              parentSpanContext: {
-                traceId: langfuseTraceId,
-                spanId: createSpanId(),
-                traceFlags: 1,
-              },
+              asType: isDecision ? 'generation' : 'chain',
+              ...(!joinsActiveTrace && {
+                parentSpanContext: {
+                  traceId: langfuseTraceId,
+                  spanId: createSpanId(),
+                  traceFlags: 1,
+                },
+              }),
             },
           ),
       );

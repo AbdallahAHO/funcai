@@ -52,6 +52,10 @@ export type TraceContext = {
   userId?: string;
   sessionId?: string;
   properties?: Record<string, unknown>;
+  /** `decision` for an `ai.decide` call, which has no AI SDK span of its own to carry its model and usage. */
+  kind?: 'function' | 'decision';
+  /** What the call was asked, for a plugin that has to record it itself. */
+  input?: unknown;
 };
 
 export type TraceGenerateOptions = {
