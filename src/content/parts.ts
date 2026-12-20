@@ -158,17 +158,31 @@ const IMAGE_MEDIA_TYPE_BY_EXTENSION: Record<string, string> = {
   webp: 'image/webp',
 };
 
-const imageUrlOf = (value: ImagePart['image']): URL | undefined => {
-  if (value instanceof URL) return value;
-  return typeof value === 'string' && /^https?:\/\//i.test(value) ? new URL(value) : undefined;
+const mediaTypeOfImageUrl = (url: URL): string => {
+  const extension = url.pathname.split('.').pop()?.toLowerCase() ?? '';
+  return IMAGE_MEDIA_TYPE_BY_EXTENSION[extension] ?? 'image';
+};
+
+const sniffImageMediaType = (bytes: Uint8Array): string | undefined => {
+  if (bytes[0] === 0x89 && hasAscii(bytes, 'PNG', 1)) return 'image/png';
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+  if (hasAscii(bytes, 'GIF8')) return 'image/gif';
+  if (hasAscii(bytes, 'RIFF') && hasAscii(bytes, 'WEBP', 8)) return 'image/webp';
+  return undefined;
 };
 
 /**
- * Names the full media type of an image URL from its extension. Bytes, base64 and
- * extension-less URLs stay `image`, which lets the AI SDK read the type from the data.
- * Some provider SDKs treat a URL without a full `image/<subtype>` as a document.
+ * Names an image's full media type: from a URL's extension, a data URL's own type, or the
+ * first bytes of the data. Only what none of these settles stays `image`, which the AI SDK
+ * resolves itself; trace backends reject that bare type, and some provider SDKs treat a URL
+ * without a full `image/<subtype>` as a document.
  */
 export function resolveImageMediaType(part: ImagePart): string {
-  const extension = imageUrlOf(part.image)?.pathname.split('.').pop()?.toLowerCase() ?? '';
-  return IMAGE_MEDIA_TYPE_BY_EXTENSION[extension] ?? 'image';
+  const { image } = part;
+  if (image instanceof URL) return mediaTypeOfImageUrl(image);
+  if (typeof image !== 'string') return sniffImageMediaType(toBytes(image)) ?? 'image';
+  if (/^https?:\/\//i.test(image)) return mediaTypeOfImageUrl(new URL(image));
+
+  const dataUrlMediaType = /^data:([^;,]+)/i.exec(image)?.[1];
+  return dataUrlMediaType ?? sniffImageMediaType(decodeBase64Head(image)) ?? 'image';
 }
