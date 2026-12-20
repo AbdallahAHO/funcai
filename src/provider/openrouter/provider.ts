@@ -10,9 +10,11 @@ type OpenRouterConfig = {
   headers?: Record<string, string>;
   /** Extra body fields merged into every request */
   extraBody?: Record<string, unknown>;
+  /** Custom fetch implementation, e.g. for proxies or tests */
+  fetch?: typeof globalThis.fetch;
   /**
    * Enable response healing plugin — auto-repairs malformed JSON responses.
-   * Only applies to non-streaming calls (generateObject), which is all aifn uses.
+   * Only applies to non-streaming calls, which is all funcai makes.
    * @default true
    * @see https://openrouter.ai/docs/guides/features/plugins/response-healing
    */
@@ -92,6 +94,7 @@ export function openrouter(config?: OpenRouterConfig): Provider<OpenRouterModelI
           apiKey,
           ...(config?.headers && { headers: config.headers }),
           ...(config?.extraBody && { extraBody: config.extraBody }),
+          ...(config?.fetch && { fetch: config.fetch }),
         });
       }
       return instance.chat(modelId, modelSettings);

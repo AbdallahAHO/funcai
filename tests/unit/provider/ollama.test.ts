@@ -1,4 +1,4 @@
-import { generateObject } from 'ai';
+import { generateText, Output } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { ollama } from '@/provider/ollama';
@@ -33,13 +33,13 @@ describe('ollama', () => {
 
     const provider = ollama({ fetch });
 
-    const result = await generateObject({
+    const result = await generateText({
       model: provider.model({ modelId: 'gemma4:latest' }),
       prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+      output: Output.object({ schema: z.object({ status: z.string() }) }),
     });
 
-    expect(result.object).toEqual({ status: 'ok' });
+    expect(result.output).toEqual({ status: 'ok' });
     expect(calls).toEqual(['http://127.0.0.1:11434/api/chat']);
   });
 
@@ -68,10 +68,10 @@ describe('ollama', () => {
       fetch,
     });
 
-    await generateObject({
+    await generateText({
       model: provider.model({ modelId: 'gemma4:latest' }),
       prompt: 'ping',
-      schema: z.object({ status: z.string() }),
+      output: Output.object({ schema: z.object({ status: z.string() }) }),
     });
 
     expect(calls).toEqual(['http://ollama.test:80/api/chat']);
@@ -97,10 +97,10 @@ describe('ollama', () => {
     const provider = ollama({ fetch });
 
     await expect(
-      generateObject({
+      generateText({
         model: provider.model({ modelId: 'gemma4:latest' }),
         prompt: 'ping',
-        schema: z.object({ status: z.string() }),
+        output: Output.object({ schema: z.object({ status: z.string() }) }),
         maxRetries: 0,
       }),
     ).rejects.toThrow();
@@ -119,10 +119,10 @@ describe('ollama', () => {
     const provider = ollama({ fetch });
 
     await expect(
-      generateObject({
+      generateText({
         model: provider.model({ modelId: 'gemma4:latest' }),
         prompt: 'ping',
-        schema: z.object({ status: z.string() }),
+        output: Output.object({ schema: z.object({ status: z.string() }) }),
         maxRetries: 0,
       }),
     ).rejects.toThrow();

@@ -7,6 +7,14 @@ The provider supports two runtime paths:
 - OpenAI-compatible HTTP Gateway: works in Node.js, CLIs, servers, and local examples.
 - Workers AI Gateway binding: works inside Cloudflare Workers with `env.AI.gateway(...)`.
 
+## Install
+
+```bash
+pnpm add funcai ai zod @ai-sdk/openai-compatible
+```
+
+funcai does not install `@ai-sdk/openai-compatible` for you. It is an optional peer dependency, so the Cloudflare provider needs it in your own `package.json`.
+
 ## Import
 
 ```ts
@@ -143,7 +151,7 @@ All funcai Cloudflare calls go through schema-backed object generation. The HTTP
 https://gateway.ai.cloudflare.com/v1/{accountId}/{gatewayId}/compat
 ```
 
-Cloudflare may return structured responses with `message.content` already encoded as an object for some models. The provider normalizes that response shape before AI SDK validation so funcai still receives the schema-backed object.
+Cloudflare may return structured responses with `message.content` already encoded as an object for some models. The provider turns that object back into JSON text on both the HTTP path and the binding path, so the AI SDK can validate it against your schema.
 
 ## Smoke test
 
