@@ -11,7 +11,7 @@ jobs:
     # Regular main pushes prepare a release PR instead of publishing directly.
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
+      contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
       !startsWith(github.event.workflow_run.head_commit.message, 'chore: release v')
     runs-on: ubuntu-latest
     permissions:
@@ -181,7 +181,7 @@ jobs:
     # Release PR merges publish only after CI has passed on the release commit.
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
+      contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
       startsWith(github.event.workflow_run.head_commit.message, 'chore: release v')
     runs-on: ubuntu-latest
     permissions:
