@@ -19,12 +19,13 @@ describe('isRetryable', () => {
     expect(isRetryable(error)).toBe(true);
   });
 
-  it.each([
-    429, 500, 502, 503, 504,
-  ])('returns true for status %i (alternative property)', (code) => {
-    const error = Object.assign(new Error('http error'), { status: code });
-    expect(isRetryable(error)).toBe(true);
-  });
+  it.each([429, 500, 502, 503, 504])(
+    'returns true for status %i (alternative property)',
+    (code) => {
+      const error = Object.assign(new Error('http error'), { status: code });
+      expect(isRetryable(error)).toBe(true);
+    },
+  );
 
   it.each([400, 401, 403, 404, 422])('returns false for non-retryable statusCode %i', (code) => {
     const error = Object.assign(new Error('http error'), { statusCode: code });
