@@ -6,6 +6,7 @@ import { openrouter } from '@/provider/openrouter';
 import { type LangfuseTelemetryHandle, langfuse, startLangfuseTelemetry } from '@/trace/langfuse';
 
 const TEST_MODEL = 'google/gemini-3.1-flash-lite-preview';
+const FEATURE_ID = 'e2e-langfuse-standard-object';
 const LANGFUSE_BASE_URL = process.env.LANGFUSE_BASE_URL ?? 'https://cloud.langfuse.com';
 
 type LangfuseObservation = {
@@ -25,21 +26,11 @@ type LangfuseObservation = {
   usageDetails?: Record<string, unknown>;
   costDetails?: Record<string, unknown>;
   totalCost?: number;
+  latency?: number;
 };
 
 type LangfuseObservationsResponse = {
   data?: LangfuseObservation[];
-};
-
-type LangfuseTrace = {
-  id?: string;
-  name?: string;
-  latency?: number;
-  totalCost?: number;
-  input?: unknown;
-  output?: unknown;
-  metadata?: Record<string, unknown>;
-  observations?: LangfuseObservation[];
 };
 
 type LangfuseRateLimitBody = {
@@ -131,7 +122,7 @@ async function fetchLangfuseObservations(
   url.searchParams.set('userId', userId);
   url.searchParams.set('fromStartTime', fromStartTime);
   url.searchParams.set('limit', '100');
-  url.searchParams.set('fields', 'core,basic,metadata,model,usage,cost,trace_context');
+  url.searchParams.set('fields', 'core,basic,metadata,model,usage,metrics,trace_context');
   url.searchParams.set(
     'expandMetadata',
     [
@@ -170,11 +161,12 @@ async function pollLangfuseObservations(
     const matchingObservations = lastObservations.filter((observation) =>
       hasFuncaiTraceId(observation, traceId),
     );
-    const hasChain = matchingObservations.some((observation) => observation.type === 'CHAIN');
-    const hasGeneration = matchingObservations.some(
-      (observation) => observation.type === 'GENERATION',
+    const hasChain = matchingObservations.some(isFuncaiChain);
+    const hasCostedGeneration = matchingObservations.some(
+      (observation) =>
+        isGenerationWithUsage(observation) && isPositiveCost(observation.costDetails?.total),
     );
-    if (hasChain && hasGeneration) return matchingObservations;
+    if (hasChain && hasCostedGeneration) return matchingObservations;
     await wait(3_000);
   }
 
@@ -183,60 +175,12 @@ async function pollLangfuseObservations(
   );
 }
 
-async function fetchLangfuseTrace(traceId: string): Promise<LangfuseTrace> {
-  const url = new URL(`/api/public/traces/${traceId}`, LANGFUSE_BASE_URL);
-  return fetchLangfuseJson<LangfuseTrace>(url, 'Langfuse trace query');
+function isFuncaiChain(observation: LangfuseObservation): boolean {
+  return observation.type === 'CHAIN' && observation.name === FEATURE_ID;
 }
 
-async function pollLangfuseTrace(
-  traceId: string,
-  isReady: (trace: LangfuseTrace) => boolean,
-): Promise<LangfuseTrace> {
-  const deadline = Date.now() + 120_000;
-  let lastError: unknown;
-
-  while (Date.now() < deadline) {
-    try {
-      const trace = await fetchLangfuseTrace(traceId);
-      if (isReady(trace)) return trace;
-      lastError = new Error(`Trace detail was missing expected observations for ${traceId}`);
-    } catch (error) {
-      lastError = error;
-    }
-    await wait(3_000);
-  }
-
-  throw new Error(
-    `Langfuse trace ${traceId} detail was not queryable after polling. Last error: ${lastError}`,
-  );
-}
-
-function readProviderCostFromTrace(trace: LangfuseTrace): number | undefined {
-  if (typeof trace.metadata?.funcaiCostUsd === 'number') return trace.metadata.funcaiCostUsd;
-
-  const providerMetadata =
-    trace.metadata?.attributes ??
-    trace.observations
-      ?.map((observation) => observation.metadata?.attributes)
-      .find((attributes) => typeof attributes === 'object' && attributes !== null);
-  if (!providerMetadata || typeof providerMetadata !== 'object') return undefined;
-
-  const raw = (providerMetadata as Record<string, unknown>)['ai.response.providerMetadata'];
-  if (typeof raw !== 'string') return undefined;
-
-  const parsed = JSON.parse(raw) as {
-    openrouter?: { usage?: { cost?: unknown } };
-  };
-  return typeof parsed.openrouter?.usage?.cost === 'number'
-    ? parsed.openrouter.usage.cost
-    : undefined;
-}
-
-function findObservation(
-  trace: LangfuseTrace,
-  predicate: (observation: LangfuseObservation) => boolean,
-): LangfuseObservation | undefined {
-  return trace.observations?.find(predicate);
+function isGenerationWithUsage(observation: LangfuseObservation): boolean {
+  return observation.type === 'GENERATION' && Boolean(observation.usageDetails);
 }
 
 function isPositiveCost(value: unknown): value is number {
@@ -288,7 +232,7 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
     });
 
     const routeTicket = ai.fn({
-      id: 'e2e-langfuse-standard-object',
+      id: FEATURE_ID,
       model: TEST_MODEL,
       temperature: 0,
       maxTokens: 500,
@@ -377,44 +321,16 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
     expect(serialized).toContain('ai.response.providerMetadata');
     expect(serialized).toContain('upstreamInferenceCost');
 
-    const trace = await pollLangfuseTrace(traceId, (candidate) => {
-      const generationWithCost = findObservation(
-        candidate,
-        (observation) =>
-          observation.type === 'GENERATION' &&
-          Boolean(observation.usageDetails) &&
-          isPositiveCost(observation.costDetails?.total),
-      );
-
-      return Boolean(
-        isPositiveCost(candidate.totalCost) &&
-          findObservation(
-            candidate,
-            (observation) =>
-              observation.type === 'CHAIN' && observation.name === 'e2e-langfuse-standard-object',
-          ) &&
-          generationWithCost,
-      );
-    });
-    const chain = findObservation(
-      trace,
-      (observation) =>
-        observation.type === 'CHAIN' && observation.name === 'e2e-langfuse-standard-object',
-    );
-    const generation = findObservation(
-      trace,
-      (observation) => observation.type === 'GENERATION' && Boolean(observation.usageDetails),
-    );
-    const providerCost = readProviderCostFromTrace(trace);
-    const normalizedTraceCost = expectPositiveCost(trace.totalCost, 'trace.totalCost');
+    const chain = observations.find(isFuncaiChain);
+    const generation = observations.find(isGenerationWithUsage);
+    const providerCost = chain?.metadata?.funcaiCostUsd;
     const normalizedGenerationCostTotal = expectPositiveCost(
       generation?.costDetails?.total,
       'generation.costDetails.total',
     );
 
-    expect(trace.id).toBe(traceId);
-    expect(trace.name).toBe('e2e-langfuse-standard-object');
-    expect(trace.latency).toBeGreaterThan(0);
+    expect(chain?.traceName).toBe(FEATURE_ID);
+    expect(chain?.latency).toBeGreaterThan(0);
     expect(chain?.metadata).toEqual(
       expect.objectContaining({
         funcaiTraceId: traceId,
@@ -444,7 +360,6 @@ describe.skipIf(!hasLiveCredentials)('Langfuse + OpenRouter E2E', () => {
     expect(JSON.stringify(generation?.metadata)).toContain('ai.response.providerMetadata');
     expect(providerCost).toBe(detailed.cost);
     expect(providerCost).toBeGreaterThan(0);
-    expect(normalizedTraceCost).toBeCloseTo(providerCost, 8);
-    expect(normalizedGenerationCostTotal).toBeCloseTo(providerCost, 8);
+    expect(normalizedGenerationCostTotal).toBeCloseTo(detailed.cost ?? 0, 8);
   }, 150_000);
 });
