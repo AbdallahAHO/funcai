@@ -1,10 +1,20 @@
 import type { AiContent, ScaffoldOptions } from './types';
 
+export type AiGeneration = { content: AiContent } | { failure: string };
+
+type CodedError = { code?: unknown; cause?: unknown } | null | undefined;
+
+/** A missing optional package rejects the import itself, or sits on `cause` when a loader wraps it. */
+const isMissingModule = (error: unknown): boolean =>
+  [error as CodedError, (error as CodedError)?.cause as CodedError].some(
+    (candidate) => candidate?.code === 'ERR_MODULE_NOT_FOUND',
+  );
+
 /**
- * Uses aifn itself (dogfooding) to generate tailored content for a scaffold.
- * Returns null on any failure — caller silently falls back to static templates.
+ * Uses funcai itself to generate tailored content for a scaffold. On failure it
+ * returns the reason, and the caller falls back to the static templates.
  */
-export async function generateWithAi(opts: ScaffoldOptions): Promise<AiContent | null> {
+export async function generateWithAi(opts: ScaffoldOptions): Promise<AiGeneration> {
   try {
     const { createAiFn } = await import('@/core/factory');
     const { openrouter } = await import('@/provider/openrouter');
@@ -40,8 +50,12 @@ Rules:
         `Feature: ${data.name}\nDescription: ${data.description}\nOutput fields: ${data.fields.join(', ')}`,
     });
 
-    return await generateContent(opts);
-  } catch {
-    return null;
+    return { content: await generateContent(opts) };
+  } catch (error) {
+    return {
+      failure: isMissingModule(error)
+        ? 'AI generation needs @openrouter/ai-sdk-provider (pnpm add @openrouter/ai-sdk-provider)'
+        : 'AI generation failed',
+    };
   }
 }

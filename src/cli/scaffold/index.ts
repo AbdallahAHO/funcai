@@ -120,11 +120,12 @@ export async function runScaffold(args: string[]): Promise<void> {
   if (opts.aiGenerate && process.env.OPENROUTER_API_KEY) {
     const spinner = p.spinner();
     spinner.start('Generating content with AI...');
-    aiContent = await generateWithAi(opts);
-    if (aiContent) {
+    const generated = await generateWithAi(opts);
+    if ('content' in generated) {
+      aiContent = generated.content;
       spinner.stop('AI content generated');
     } else {
-      spinner.stop('AI generation failed — using defaults');
+      spinner.stop(`${generated.failure}. Using defaults.`);
     }
   }
 
