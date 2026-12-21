@@ -1,5 +1,5 @@
 // Auto-generated from OpenRouter API — run `pnpm update:models` to refresh
-// Last updated: 2026-12-20
+// Last updated: 2026-12-21
 
 export type InputModality = 'text' | 'image' | 'file' | 'audio' | 'video';
 
@@ -590,7 +590,7 @@ export const OPENROUTER_MODELS = {
       "DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's Causal Enco",
     contextLength: 1_048_576,
     maxCompletionTokens: 943_718,
-    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.48 },
+    pricing: { promptPerMToken: 0.13, completionPerMToken: 0.59 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -654,8 +654,8 @@ export const OPENROUTER_MODELS = {
     description:
       'DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral',
     contextLength: 1_048_576,
-    maxCompletionTokens: 384_000,
-    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.15 },
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 0.045, completionPerMToken: 0.196 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -2213,8 +2213,8 @@ export const OPENROUTER_MODELS = {
     description:
       'Qwen3-235B-A22B-Instruct-2507 is a multilingual, instruction-tuned mixture-of-experts language model based on the Qwen3-',
     contextLength: 262_144,
-    maxCompletionTokens: 16_384,
-    pricing: { promptPerMToken: 0.09, completionPerMToken: 0.55 },
+    maxCompletionTokens: 235_929,
+    pricing: { promptPerMToken: 0.14, completionPerMToken: 0.8 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
@@ -2318,7 +2318,7 @@ export const OPENROUTER_MODELS = {
       'Qwen3.5-9B is a multimodal foundation model from the Qwen3.5 family, designed to deliver strong reasoning, coding, and v',
     contextLength: 262_144,
     maxCompletionTokens: 40_960,
-    pricing: { promptPerMToken: 0.06, completionPerMToken: 0.088 },
+    pricing: { promptPerMToken: 0.073, completionPerMToken: 0.108 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -2396,7 +2396,7 @@ export const OPENROUTER_MODELS = {
       'Qwen3.6-35B-A3B is an open-weight multimodal model from Alibaba Cloud with 35 billion total parameters and 3 billion act',
     contextLength: 262_144,
     maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.117, completionPerMToken: 0.878 },
+    pricing: { promptPerMToken: 0.12, completionPerMToken: 0.9 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -2513,7 +2513,7 @@ export const OPENROUTER_MODELS = {
       'Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re',
     contextLength: 262_144,
     maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.075, completionPerMToken: 1.56 },
+    pricing: { promptPerMToken: 0.04, completionPerMToken: 1.25 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
