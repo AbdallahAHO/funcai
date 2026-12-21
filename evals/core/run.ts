@@ -135,6 +135,8 @@ export async function runSuite(options: RunOptions): Promise<SuiteRun> {
   /** Stable across runs and commits, so dashboards can group a model's history. */
   const traceName = `${suite.id} on ${label}`;
   const tags = ['evals', suite.id, ...new Set(suite.roles.map((role: Role) => models[role]))];
+  /** Goes on every score, so a score row says where it came from without opening its trace. */
+  const origin = { suite: suite.id, ...models, commit, repeats, run: runName };
 
   const dataset = await client.dataset.get(datasetName(suite));
   const result = await dataset.runExperiment({
@@ -163,8 +165,11 @@ export async function runSuite(options: RunOptions): Promise<SuiteRun> {
       });
     },
     evaluators: [
-      async ({ output, expectedOutput }) =>
-        toEvaluations(grade(output, expectedOutput), scoreConfigIds),
+      async ({ output, expectedOutput, metadata }) =>
+        toEvaluations(grade(output, expectedOutput), scoreConfigIds).map((evaluation) => ({
+          ...evaluation,
+          metadata: { ...origin, tier: (metadata as { tier: Tier }).tier },
+        })),
     ],
     runEvaluators: [
       async ({ itemResults }) =>
@@ -176,7 +181,11 @@ export async function runSuite(options: RunOptions): Promise<SuiteRun> {
             })),
           ),
           scoreConfigIds,
-        ),
+        ).map((evaluation) => ({
+          ...evaluation,
+          comment: `${traceName}: ${itemResults.length} cases, repeats per case ${repeats}`,
+          metadata: { ...origin, cases: itemResults.length },
+        })),
     ],
   });
 
