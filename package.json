@@ -1,6 +1,6 @@
 {
   "name": "funcai",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "AI as a Function — structured AI output with typed providers, tracing, and retry",
   "type": "module",
   "sideEffects": false,
