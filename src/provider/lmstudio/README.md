@@ -49,7 +49,7 @@ Or point at another host:
 ```ts
 const ai = createAiFn({
   provider: lmstudio({
-    baseURL: "http://192.168.2.188:1234/v1",
+    baseURL: "http://192.168.1.50:1234/v1",
   }),
 });
 ```

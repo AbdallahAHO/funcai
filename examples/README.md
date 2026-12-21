@@ -36,13 +36,11 @@ These examples are designed to validate two things in realistic flows:
 
 Use these settings if your setup matches the one validated here:
 
-- LM Studio: `LMSTUDIO_BASE_URL=http://192.168.2.188:1234/v1`, `LMSTUDIO_MODEL=google/gemma-4-26b-a4b`, then `pnpm lmstudio:vision`.
+- LM Studio: `LMSTUDIO_BASE_URL=http://127.0.0.1:1234/v1`, `LMSTUDIO_MODEL=google/gemma-4-26b-a4b`, then `pnpm lmstudio:vision`.
 - Ollama: `OLLAMA_BASE_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=gemma4:latest`, then `pnpm ollama:vision`.
 - Local multilingual: `LOCAL_PROVIDER=lmstudio` plus the LM Studio settings above, then `pnpm local:multilingual`.
 
-If your servers are bound to localhost instead, replace the base URLs with:
-- `http://127.0.0.1:1234/v1` for LM Studio
-- `http://127.0.0.1:11434` for Ollama
+If a server runs on another machine, put that machine's address in the base URL.
 
 ## Run
 
@@ -220,7 +218,7 @@ What this demonstrates:
 
 ## Local LLM caveats and what we learned
 
-- LM Studio on this machine exposed both a native API and an OpenAI-compatible API. `funcai` uses the OpenAI-compatible base URL: `http://192.168.2.188:1234/v1`.
+- LM Studio exposes both a native API and an OpenAI-compatible API. `funcai` uses the OpenAI-compatible base URL: `http://127.0.0.1:1234/v1`.
 - LM Studio accepted schema-based structured output and rejected JSON-object mode in our validation. In practice, that means local LM Studio examples should stay on schema-driven object generation.
 - LM Studio + Gemma 4 vision was more reliable with compact schemas and short prompts. The first, more OCR-heavy version produced truncated malformed JSON. The final intake-triage version passed consistently.
 - Ollama + Gemma 4 handled a larger vision extraction schema cleanly in local testing, but handwriting ambiguity still made `needsHumanReview` the right operational outcome.
