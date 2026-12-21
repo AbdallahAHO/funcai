@@ -53,7 +53,7 @@ const PROVIDER_CHOICES = [
   { value: 'ollama' as const, label: 'Ollama', hint: 'Local Ollama API' },
 ] as const;
 
-function cancelGuard<T>(value: T | symbol): T {
+function cancelGuard<T>(value: T | typeof p.CANCEL_SYMBOL): T {
   if (p.isCancel(value)) {
     p.cancel('Cancelled.');
     process.exit(0);

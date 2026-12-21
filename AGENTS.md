@@ -8,6 +8,7 @@ Typed structured-output functions over the Vercel AI SDK, published to npm as `f
 - `pnpm maintenance:gate` is what the weekly refresh runs: the gate plus package checks, examples and live e2e.
 - `pnpm test:e2e` calls live providers. Each suite skips when its keys are unset. The Langfuse suite writes a real trace to whichever project `LANGFUSE_*` points at, so unset those variables unless tracing is what you are testing.
 - `examples/` is its own package with its own lockfile. It links the root package, so its `zod` must match the root's.
+- `pnpm-workspace.yaml` (root and `examples/`) holds new packages back for three days, except the AI and tracing SDKs. Dependabot applies the same three days and fails every npm update when the lockfile holds a younger package, so exempt a package there rather than overriding the age on install.
 
 ## Generated files
 
