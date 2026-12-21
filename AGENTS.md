@@ -31,16 +31,17 @@ Model IDs hardcoded in `src/cli/scaffold/` are type-checked against the OpenRout
 ## Pull requests
 
 - The PR title is linted as a Conventional Commit and becomes the squash commit, which decides the release.
-- `main` requires commitlint and all six `<os> / Node <version>` jobs (Node 22 and 24), on a branch that is up to date.
+- `main` requires commitlint and the four `<os> / Node <version>` jobs (Linux and Windows, Node 22 and 24), on a branch that is up to date.
+- macOS runs weekly in `macos.yml` and is not required, because its hosted runners can queue long enough to block a release. Start it by hand with `gh workflow run macOS` when a change could behave differently there.
 - Only the `ubuntu-latest / Node 22` job runs live e2e, and only when the run has secrets. Dependabot's own runs have none.
 
 ## Releases
 
-Publishing is automatic. A successful CI run on `main` starts `Release`, which opens a `chore: release vX.Y.Z` PR when `fix` or `feat` commits are unreleased (`scripts/release-plan.ts`). Merging that PR publishes to npm with provenance and creates the GitHub release.
+Publishing is automatic. A successful CI run on `main` starts `Release`, which opens a `chore: release vX.Y.Z` PR when `fix` or `feat` commits are unreleased (`scripts/release-plan.ts`). Merging that PR publishes to npm with provenance, creates the GitHub release, then installs the published version and runs `pnpm package:smoke funcai@<version>` against it.
 
 Two GitHub rules shape the automation PRs (`automation/refresh-models`, `automation/release`):
 
-- GitHub holds the workflow runs of a PR opened by the Actions bot until a maintainer approves them ("Approve and run" on the PR). That click is the only manual step; auto-merge is already enabled.
+- GitHub holds the workflow runs of a PR opened by the Actions bot until a maintainer approves them ("Approve and run" on the PR). That click is the only manual step; auto-merge is already enabled. For a release it is the deliberate go-ahead to publish. The refresh PR needs no click when the `AUTOMATION_APP_CLIENT_ID` variable and `AUTOMATION_APP_PRIVATE_KEY` secret name a GitHub App with write access to contents and pull requests.
 - A merge made with `GITHUB_TOKEN` starts no push run, and a CI run started with `GITHUB_TOKEN` fires no `workflow_run`. The hand-off is therefore explicit: the PR's own CI run waits for its merge and dispatches CI on `main`, and that run dispatches Release with the commit it validated (`hand-main-to-release`). Keep both steps when editing `ci.yml` or `release.yml`.
 
 ## Secrets

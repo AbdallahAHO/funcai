@@ -1039,7 +1039,7 @@ The second block builds the CLI, `bin/funcai.ts` → `dist/bin/funcai.js`, witho
 
 Each export has a `types` condition followed by `default`. There are no separate `import` and `require` conditions, so a `require()` call resolves to the same ESM file, which Node.js 22.12 and later can load.
 
-`engines.node` is `>=22.12`, the first release that loads ESM-only packages through `require()`, which is how the trace plugins load their optional peers. CI runs the gate on Node.js 22 and 24, on Linux, Windows and macOS.
+`engines.node` is `>=22.12`, the first release that loads ESM-only packages through `require()`, which is how the trace plugins load their optional peers. CI runs the gate on Node.js 22 and 24, on Linux and Windows, and weekly on macOS.
 
 ### Tree-shaking considerations
 

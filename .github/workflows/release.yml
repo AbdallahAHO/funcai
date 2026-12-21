@@ -240,6 +240,8 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -367,7 +369,23 @@ jobs:
 
       - name: Publish to npm
         if: steps.npm.outputs.published != 'true' && env.ACT != 'true'
-        run: npx -y npm@11.12.1 publish --provenance --access public
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if npx -y npm@11.12.1 publish --provenance --access public; then
+            exit 0
+          fi
+
+          # npm lists a new version some time after accepting it, so an overlapping run can miss it in the check above.
+          for attempt in $(seq 1 12); do
+            if [ "$(npm view "funcai@${VERSION}" gitHead --prefer-online 2>/dev/null)" = "$(git rev-parse HEAD)" ]; then
+              echo "::notice::funcai@${VERSION} was already published from this commit."
+              exit 0
+            fi
+            echo "Attempt ${attempt}: funcai@${VERSION} from this commit is not on npm yet."
+            sleep 10
+          done
+          exit 1
 
       - name: Publish GitHub Release
         if: env.ACT != 'true'
@@ -384,3 +402,43 @@ jobs:
           echo "Would create or verify tag: ${{ steps.release.outputs.tag }}"
           echo "Generated changelog:"
           cat "$RUNNER_TEMP/changelog.md"
+
+  verify-published:
+    name: Verify the npm package
+    needs: [context, publish-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.context.outputs.head_sha }}
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Wait for npm to serve the version
+        env:
+          VERSION: ${{ needs.publish-release.outputs.version }}
+        run: |
+          for attempt in $(seq 1 30); do
+            if npm view "funcai@${VERSION}" version --prefer-online 2>/dev/null | grep -q .; then
+              exit 0
+            fi
+            echo "Attempt ${attempt}: funcai@${VERSION} is not on npm yet."
+            sleep 10
+          done
+          echo "::error::funcai@${VERSION} did not appear on npm within 5 minutes."
+          exit 1
+
+      - name: Install and run the published package
+        run: pnpm package:smoke "funcai@${{ needs.publish-release.outputs.version }}"
