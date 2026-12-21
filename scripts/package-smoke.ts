@@ -32,6 +32,9 @@ function packCheckout(): string {
 
 const packageSpec = publishedSpec ?? packCheckout();
 
+// pnpm hands the repo's release-age rule to child installs, which would refuse a version published minutes ago.
+const consumerInstall = ['--ignore-scripts', '--config.minimum-release-age=0'];
+
 function smokeConsumer(label: string, zodSpec: string): void {
   const tempDir = mkdtempSync(join(tmpdir(), `funcai-package-smoke-${label}-`));
   console.log(`\nPackage smoke: ${label} consumer (${zodSpec})`);
@@ -48,7 +51,7 @@ function smokeConsumer(label: string, zodSpec: string): void {
         zodSpec,
         'typescript',
         '@types/node',
-        '--ignore-scripts',
+        ...consumerInstall,
       ],
       {
         cwd: tempDir,
@@ -170,7 +173,7 @@ function smokeTracing(): void {
         '@langfuse/otel',
         '@langfuse/vercel-ai-sdk',
         '@opentelemetry/sdk-node@0.223.x',
-        '--ignore-scripts',
+        ...consumerInstall,
       ],
       { cwd: tempDir, stdio: 'pipe' },
     );
