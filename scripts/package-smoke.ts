@@ -6,11 +6,8 @@ import { pnpm, run } from './process';
 type PackResult = Array<{ filename: string }>;
 
 const root = resolve(import.meta.dirname, '..');
-const packOutput = run('npm', ['pack', '--json', '--ignore-scripts'], {
-  cwd: root,
-  encoding: 'utf-8',
-  stdio: 'pipe',
-});
+/** Pass a spec such as `funcai@2.0.2` to test the package npm serves instead of this checkout. */
+const publishedSpec = process.argv[2];
 
 function parsePackResult(output: string): PackResult {
   const jsonStart = output.indexOf('[');
@@ -23,8 +20,17 @@ function parsePackResult(output: string): PackResult {
   return JSON.parse(output.slice(jsonStart, jsonEnd + 1)) as PackResult;
 }
 
-const [{ filename }] = parsePackResult(String(packOutput));
-const tarball = join(root, filename);
+function packCheckout(): string {
+  const output = run('npm', ['pack', '--json', '--ignore-scripts'], {
+    cwd: root,
+    encoding: 'utf-8',
+    stdio: 'pipe',
+  });
+  const [{ filename }] = parsePackResult(String(output));
+  return join(root, filename);
+}
+
+const packageSpec = publishedSpec ?? packCheckout();
 
 function smokeConsumer(label: string, zodSpec: string): void {
   const tempDir = mkdtempSync(join(tmpdir(), `funcai-package-smoke-${label}-`));
@@ -36,7 +42,7 @@ function smokeConsumer(label: string, zodSpec: string): void {
     pnpm(
       [
         'add',
-        tarball,
+        packageSpec,
         'ai',
         '@openrouter/ai-sdk-provider',
         zodSpec,
@@ -147,9 +153,89 @@ void result;
   }
 }
 
+/** Installs the README's Langfuse packages and checks that a call's trace reaches a local collector. */
+function smokeTracing(): void {
+  const tempDir = mkdtempSync(join(tmpdir(), 'funcai-package-smoke-tracing-'));
+  console.log('\nPackage smoke: Langfuse trace delivery');
+
+  try {
+    writeFileSync(join(tempDir, 'package.json'), '{"type":"module","private":true}\n');
+    pnpm(
+      [
+        'add',
+        packageSpec,
+        'ai',
+        'zod',
+        '@langfuse/tracing',
+        '@langfuse/otel',
+        '@langfuse/vercel-ai-sdk',
+        '@opentelemetry/sdk-node@0.223.x',
+        '--ignore-scripts',
+      ],
+      { cwd: tempDir, stdio: 'pipe' },
+    );
+
+    writeFileSync(
+      join(tempDir, 'trace.mjs'),
+      `import { createServer } from 'node:http';
+import { MockLanguageModelV4 } from 'ai/test';
+import { createAiFn, createProvider } from 'funcai';
+import { langfuse, startLangfuseTelemetry } from 'funcai/trace/langfuse';
+import { z } from 'zod';
+
+const received = [];
+const collector = createServer((request, response) => {
+  received.push(request.url);
+  request.resume();
+  request.on('end', () => response.writeHead(200, { 'content-type': 'application/json' }).end('{}'));
+});
+await new Promise((ready) => collector.listen(0, '127.0.0.1', ready));
+
+process.env.LANGFUSE_BASE_URL = 'http://127.0.0.1:' + collector.address().port;
+process.env.LANGFUSE_PUBLIC_KEY = 'pk-lf-smoke';
+process.env.LANGFUSE_SECRET_KEY = 'sk-lf-smoke';
+
+const model = new MockLanguageModelV4({
+  doGenerate: async () => ({
+    content: [{ type: 'text', text: '{"ok":true}' }],
+    finishReason: { unified: 'stop', raw: 'stop' },
+    usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } },
+    warnings: [],
+  }),
+});
+
+const telemetry = startLangfuseTelemetry();
+const ai = createAiFn({ provider: createProvider(() => model), trace: langfuse() });
+const probe = ai.fn({
+  id: 'smoke',
+  model: 'mock',
+  system: 'Answer.',
+  schema: z.object({ ok: z.boolean() }),
+  input: (value) => value,
+});
+
+const output = await probe('hello');
+await telemetry.shutdown();
+collector.closeAllConnections();
+collector.close();
+
+if (!output.ok || !received.some((url) => url.endsWith('/v1/traces'))) {
+  throw new Error('No trace reached the collector. Requests: ' + JSON.stringify(received));
+}
+console.log('trace delivered');
+`,
+    );
+
+    run(process.execPath, ['trace.mjs'], { cwd: tempDir, stdio: 'inherit', timeout: 60_000 });
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
 try {
   smokeConsumer('latest-zod', 'zod@latest');
   smokeConsumer('zod3-peer-floor', 'zod@3.25.76');
+  smokeTracing();
 } finally {
-  rmSync(tarball, { force: true });
+  if (!publishedSpec) rmSync(packageSpec, { force: true });
 }

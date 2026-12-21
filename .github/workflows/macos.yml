@@ -1,0 +1,45 @@
+name: macOS
+
+# Weekly and not required for merging: hosted macOS runners can queue long enough to block a release.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: macos-latest / Node ${{ matrix.node }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Gate
+        run: pnpm gate
+
+      - name: Package checks
+        run: pnpm package:check
+
+      - name: Examples typecheck
+        run: pnpm examples:typecheck
+
+      - name: Examples smoke
+        run: pnpm examples:smoke

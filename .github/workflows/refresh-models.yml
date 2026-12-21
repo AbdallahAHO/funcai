@@ -54,11 +54,21 @@ jobs:
         if: env.ACT == 'true'
         run: cat "$RUNNER_TEMP/model-refresh-pr.md"
 
+      # GitHub holds the checks of a PR opened with GITHUB_TOKEN until someone approves them. An app's PR is not held.
+      - name: Create app token
+        id: app
+        if: env.ACT != 'true' && vars.AUTOMATION_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+
       - name: Create or update refresh PR
         id: create-pr
         if: env.ACT != 'true'
         uses: peter-evans/create-pull-request@v8
         with:
+          token: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
           branch: automation/refresh-models
           delete-branch: true
           commit-message: 'fix(models): refresh model registries'
@@ -71,6 +81,6 @@ jobs:
       - name: Enable auto-merge for refresh PR
         if: env.ACT != 'true' && steps.create-pr.outputs.pull-request-number != ''
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
           PR_URL: ${{ steps.create-pr.outputs.pull-request-url }}
         run: gh pr merge --auto --squash --delete-branch "$PR_URL"
