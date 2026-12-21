@@ -86,6 +86,13 @@ async function main(): Promise<void> {
       break;
     }
 
+    case 'help':
+    case '--help':
+    case '-h': {
+      console.log(USAGE);
+      break;
+    }
+
     default: {
       console.log(USAGE);
       if (command) {

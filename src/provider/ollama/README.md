@@ -48,7 +48,7 @@ Or point at another host:
 ```ts
 const ai = createAiFn({
   provider: ollama({
-    baseURL: "http://192.168.2.188:11434",
+    baseURL: "http://192.168.1.50:11434",
   }),
 });
 ```
