@@ -1,0 +1,10 @@
+# Dependabot enforces the same three days, and fails every npm update when the lockfile holds a younger version.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - ai
+  - '@ai-sdk/*'
+  - ai-sdk-ollama
+  - '@openrouter/ai-sdk-provider'
+  - '@langfuse/*'
+  - '@posthog/*'
+  - posthog-node

@@ -11,6 +11,13 @@ updates:
       # TypeScript 7 breaks the tsup declaration build (#39).
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # @langfuse/otel 6 supports OpenTelemetry below 0.300, which in turn needs the 1.9 API.
+      - dependency-name: '@opentelemetry/sdk-node'
+        versions: ['>=0.300.0']
+      - dependency-name: '@opentelemetry/exporter-trace-otlp-http'
+        versions: ['>=0.300.0']
+      - dependency-name: '@opentelemetry/api'
+        versions: ['>=1.10.0']
     groups:
       ai-runtime:
         patterns:
@@ -22,6 +29,8 @@ updates:
       tracing:
         patterns:
           - '@posthog/*'
+          - '@langfuse/*'
+          - '@opentelemetry/*'
           - posthog-node
       quality-tooling:
         patterns:
