@@ -1,5 +1,5 @@
 // Auto-generated from OpenRouter API — run `pnpm update:models` to refresh
-// Last updated: 2026-12-21
+// Last updated: 2026-12-28
 
 export type InputModality = 'text' | 'image' | 'file' | 'audio' | 'video';
 
@@ -192,19 +192,6 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Claude Opus 4.1 is an updated version of Anthropic’s flagship model, offering improved performance in coding, reasoning, */
-  'anthropic/claude-opus-4.1:batch': {
-    name: 'Anthropic: Claude Opus 4.1 (batch)',
-    provider: 'Anthropic',
-    description:
-      'Claude Opus 4.1 is an updated version of Anthropic’s flagship model, offering improved performance in coding, reasoning,',
-    contextLength: 200_000,
-    maxCompletionTokens: 32_000,
-    pricing: { promptPerMToken: 7.5, completionPerMToken: 37.5 },
-    modalities: ['image', 'text', 'file'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
   /** Claude Opus 4.5 is Anthropic’s frontier reasoning model optimized for complex software engineering, agentic workflows, a */
   'anthropic/claude-opus-4.5': {
     name: 'Anthropic: Claude Opus 4.5',
@@ -361,6 +348,32 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** Claude Opus 5.6 is Anthropic\'s flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding */
+  'anthropic/claude-opus-5.6': {
+    name: 'Anthropic: Claude Opus 5.6',
+    provider: 'Anthropic',
+    description:
+      "Claude Opus 5.6 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 4, completionPerMToken: 20 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Opus 5.6 is Anthropic\'s flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding */
+  'anthropic/claude-opus-5.6:batch': {
+    name: 'Anthropic: Claude Opus 5.6 (batch)',
+    provider: 'Anthropic',
+    description:
+      "Claude Opus 5.6 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
   /** Claude Sonnet 4.5 is Anthropic’s most advanced Sonnet model to date, optimized for real-world agents and coding workflow */
   'anthropic/claude-sonnet-4.5': {
     name: 'Anthropic: Claude Sonnet 4.5',
@@ -452,6 +465,32 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** Claude Sonnet 5.6 is Anthropic\'s Sonnet-class model for high-volume coding, agentic, and everyday knowledge work, succee */
+  'anthropic/claude-sonnet-5.6': {
+    name: 'Anthropic: Claude Sonnet 5.6',
+    provider: 'Anthropic',
+    description:
+      "Claude Sonnet 5.6 is Anthropic's Sonnet-class model for high-volume coding, agentic, and everyday knowledge work, succee",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 2, completionPerMToken: 10 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
+  /** Claude Sonnet 5.6 is Anthropic\'s Sonnet-class model for high-volume coding, agentic, and everyday knowledge work, succee */
+  'anthropic/claude-sonnet-5.6:batch': {
+    name: 'Anthropic: Claude Sonnet 5.6 (batch)',
+    provider: 'Anthropic',
+    description:
+      "Claude Sonnet 5.6 is Anthropic's Sonnet-class model for high-volume coding, agentic, and everyday knowledge work, succee",
+    contextLength: 1_000_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 1, completionPerMToken: 5 },
+    modalities: ['text', 'image', 'file'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
   /** DeepSeek-V3 is the latest model from the DeepSeek team, building upon the instruction following and coding abilities of  */
   'deepseek/deepseek-chat': {
     name: 'DeepSeek: DeepSeek V3',
@@ -517,6 +556,19 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** DeepSeek-V3.2 is a large language model designed to harmonize high computational efficiency with strong reasoning and ag */
+  'deepseek/deepseek-v3.2:tee': {
+    name: 'DeepSeek: DeepSeek V3.2 (TEE)',
+    provider: 'DeepSeek',
+    description:
+      'DeepSeek-V3.2 is a large language model designed to harmonize high computational efficiency with strong reasoning and ag',
+    contextLength: 163_840,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 1.42, completionPerMToken: 4.7 },
+    modalities: ['text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: true },
+  },
+
   /** DeepSeek V4 Flash is an efficiency-optimized Mixture-of-Experts model from DeepSeek with 284B total parameters and 13B a */
   'deepseek/deepseek-v4-flash': {
     name: 'DeepSeek: DeepSeek V4 Flash 0423',
@@ -577,7 +629,7 @@ export const OPENROUTER_MODELS = {
       'DeepSeek V4 Pro 0813 is a large-scale mixture-of-experts model from DeepSeek. This is the GA release of DeepSeek V4 Pro.',
     contextLength: 1_048_576,
     maxCompletionTokens: 393_216,
-    pricing: { promptPerMToken: 0.66, completionPerMToken: 1.98 },
+    pricing: { promptPerMToken: 1.32, completionPerMToken: 3.96 },
     modalities: ['text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -590,7 +642,7 @@ export const OPENROUTER_MODELS = {
       "DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's Causal Enco",
     contextLength: 1_048_576,
     maxCompletionTokens: 943_718,
-    pricing: { promptPerMToken: 0.13, completionPerMToken: 0.59 },
+    pricing: { promptPerMToken: 0.05, completionPerMToken: 0.24 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -602,8 +654,8 @@ export const OPENROUTER_MODELS = {
     description:
       'DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek',
     contextLength: 1_048_576,
-    maxCompletionTokens: 393_216,
-    pricing: { promptPerMToken: 0.098, completionPerMToken: 0.294 },
+    maxCompletionTokens: 943_718,
+    pricing: { promptPerMToken: 0.04, completionPerMToken: 0.3 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -642,7 +694,7 @@ export const OPENROUTER_MODELS = {
       'DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral',
     contextLength: 1_048_576,
     maxCompletionTokens: 943_718,
-    pricing: { promptPerMToken: 0.034, completionPerMToken: 0.6 },
+    pricing: { promptPerMToken: 0.02, completionPerMToken: 0.1 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -655,7 +707,7 @@ export const OPENROUTER_MODELS = {
       'DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral',
     contextLength: 1_048_576,
     maxCompletionTokens: 943_718,
-    pricing: { promptPerMToken: 0.045, completionPerMToken: 0.196 },
+    pricing: { promptPerMToken: 0.023, completionPerMToken: 0.135 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -667,8 +719,8 @@ export const OPENROUTER_MODELS = {
     description:
       'DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in paral',
     contextLength: 1_048_576,
-    maxCompletionTokens: 393_216,
-    pricing: { promptPerMToken: 0.55, completionPerMToken: 1.4 },
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.21, completionPerMToken: 1.1 },
     modalities: ['text', 'image'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -725,38 +777,12 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
-  /** Gemini 3.1 Flash Image Preview, a.k.a. "Nano Banana 2," is Google’s latest state of the art image generation and editing */
-  'google/gemini-3.1-flash-image-preview': {
-    name: 'Google: Nano Banana 2 (Gemini 3.1 Flash Image Preview)',
-    provider: 'Google',
-    description:
-      'Gemini 3.1 Flash Image Preview, a.k.a. "Nano Banana 2," is Google’s latest state of the art image generation and editing',
-    contextLength: 65_536,
-    maxCompletionTokens: 58_982,
-    pricing: { promptPerMToken: 0.5, completionPerMToken: 3 },
-    modalities: ['image', 'text'],
-    capabilities: { structuredOutput: true, tools: false, reasoning: true },
-  },
-
   /** Gemini 3.1 Flash Lite is Google’s GA high-efficiency multimodal model optimized for low-latency, high-volume workloads.  */
   'google/gemini-3.1-flash-lite': {
     name: 'Google: Gemini 3.1 Flash Lite',
     provider: 'Google',
     description:
       'Gemini 3.1 Flash Lite is Google’s GA high-efficiency multimodal model optimized for low-latency, high-volume workloads. ',
-    contextLength: 1_048_576,
-    maxCompletionTokens: 65_536,
-    pricing: { promptPerMToken: 0.25, completionPerMToken: 1.5 },
-    modalities: ['text', 'image', 'video', 'file', 'audio'],
-    capabilities: { structuredOutput: true, tools: true, reasoning: true },
-  },
-
-  /** Gemini 3.1 Flash Lite Preview is Google\'s high-efficiency model optimized for high-volume use cases. It outperforms Gemi */
-  'google/gemini-3.1-flash-lite-preview': {
-    name: 'Google: Gemini 3.1 Flash Lite Preview',
-    provider: 'Google',
-    description:
-      "Gemini 3.1 Flash Lite Preview is Google's high-efficiency model optimized for high-volume use cases. It outperforms Gemi",
     contextLength: 1_048_576,
     maxCompletionTokens: 65_536,
     pricing: { promptPerMToken: 0.25, completionPerMToken: 1.5 },
@@ -1323,6 +1349,19 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** A 12B parameter model with a 128k token context length built by Mistral in collaboration with NVIDIA. The model is multi */
+  'mistralai/mistral-nemo:tee': {
+    name: 'Mistral: Mistral Nemo (TEE)',
+    provider: 'Mistral',
+    description:
+      'A 12B parameter model with a 128k token context length built by Mistral in collaboration with NVIDIA. The model is multi',
+    contextLength: 131_072,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.03, completionPerMToken: 0.03 },
+    modalities: ['text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: false },
+  },
+
   /** GPT-4.1 is a flagship large language model optimized for advanced instruction following, real-world software engineering */
   'openai/gpt-4.1': {
     name: 'OpenAI: GPT-4.1',
@@ -1824,7 +1863,7 @@ export const OPENROUTER_MODELS = {
       "GPT-5.6 Sol is the flagship model in OpenAI's GPT-5.6 series. It is suited for complex reasoning, coding, and agentic wo",
     contextLength: 1_050_000,
     maxCompletionTokens: 128_000,
-    pricing: { promptPerMToken: 5, completionPerMToken: 30 },
+    pricing: { promptPerMToken: 5.5, completionPerMToken: 33 },
     modalities: ['file', 'image', 'text'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -2128,6 +2167,19 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
 
+  /** GPT-6.2 Cyber is a reasoning model from OpenAI for authorized security research. It can help maintainers review code, wr */
+  'openai/gpt-6.2-cyber': {
+    name: 'OpenAI: GPT-6.2 Cyber',
+    provider: 'OpenAI',
+    description:
+      'GPT-6.2 Cyber is a reasoning model from OpenAI for authorized security research. It can help maintainers review code, wr',
+    contextLength: 1_050_000,
+    maxCompletionTokens: 128_000,
+    pricing: { promptPerMToken: 40, completionPerMToken: 200 },
+    modalities: ['text'],
+    capabilities: { structuredOutput: true, tools: false, reasoning: true },
+  },
+
   /** GPT-6.2 Sol is an upgrade to GPT-6.1 Sol from OpenAI, positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series. */
   'openai/gpt-6.2-sol': {
     name: 'OpenAI: GPT-6.2 Sol',
@@ -2245,6 +2297,19 @@ export const OPENROUTER_MODELS = {
     capabilities: { structuredOutput: true, tools: true, reasoning: false },
   },
 
+  /** Qwen3-Coder-Next is an open-weight causal language model optimized for coding agents and local development workflows. It */
+  'qwen/qwen3-coder-next:tee': {
+    name: 'Qwen: Qwen3 Coder Next (TEE)',
+    provider: 'Qwen',
+    description:
+      'Qwen3-Coder-Next is an open-weight causal language model optimized for coding agents and local development workflows. It',
+    contextLength: 262_144,
+    maxCompletionTokens: 65_536,
+    pricing: { promptPerMToken: 0.11, completionPerMToken: 0.8 },
+    modalities: ['text'],
+    capabilities: { structuredOutput: true, tools: true, reasoning: false },
+  },
+
   /** The Qwen3.5 122B-A10B native vision-language model is built on a hybrid architecture that integrates a linear attention  */
   'qwen/qwen3.5-122b-a10b': {
     name: 'Qwen: Qwen3.5-122B-A10B',
@@ -2291,8 +2356,8 @@ export const OPENROUTER_MODELS = {
     description:
       'The Qwen3.5 Series 35B-A3B is a native vision-language model designed with a hybrid architecture that integrates linear ',
     contextLength: 262_144,
-    maxCompletionTokens: 131_072,
-    pricing: { promptPerMToken: 0.065, completionPerMToken: 0.75 },
+    maxCompletionTokens: 81_920,
+    pricing: { promptPerMToken: 0.14, completionPerMToken: 1 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -2304,8 +2369,8 @@ export const OPENROUTER_MODELS = {
     description:
       'The Qwen3.5 series 397B-A17B native vision-language model is built on a hybrid architecture that integrates a linear att',
     contextLength: 262_144,
-    maxCompletionTokens: 81_920,
-    pricing: { promptPerMToken: 0.45, completionPerMToken: 3 },
+    maxCompletionTokens: 235_929,
+    pricing: { promptPerMToken: 0.5, completionPerMToken: 3.6 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -2318,7 +2383,7 @@ export const OPENROUTER_MODELS = {
       'Qwen3.5-9B is a multimodal foundation model from the Qwen3.5 family, designed to deliver strong reasoning, coding, and v',
     contextLength: 262_144,
     maxCompletionTokens: 40_960,
-    pricing: { promptPerMToken: 0.073, completionPerMToken: 0.108 },
+    pricing: { promptPerMToken: 0.085, completionPerMToken: 0.125 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
   },
@@ -2512,7 +2577,7 @@ export const OPENROUTER_MODELS = {
     description:
       'Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, re',
     contextLength: 262_144,
-    maxCompletionTokens: 65_536,
+    maxCompletionTokens: 235_929,
     pricing: { promptPerMToken: 0.04, completionPerMToken: 1.25 },
     modalities: ['text', 'image', 'video'],
     capabilities: { structuredOutput: true, tools: true, reasoning: true },
